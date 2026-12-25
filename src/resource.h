@@ -1,0 +1,1 @@
+#define IDI_SIXGUNS 101

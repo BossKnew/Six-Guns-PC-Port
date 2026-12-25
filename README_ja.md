@@ -1,0 +1,115 @@
+<div align="center">
+
+<img src="docs/icon.png" alt="Six-Guns" width="120" height="120">
+
+# Six-Guns PC 版
+
+**Windows でマウスとキーボードを使い、西部の荒野を駆け抜けよう。**
+
+[![Windows ZIP](https://img.shields.io/badge/download-Windows%20ZIP-4de7ca?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
+[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-8cc8eb?style=for-the-badge&labelColor=313f53)](#requirements)
+[![MIT](https://img.shields.io/badge/license-MIT-fa99eb?style=for-the-badge&labelColor=313f53)](LICENSE)
+
+[English](README.md) | [Español](README_es.md) | [Français](README_fr.md) | **[日本語](README_ja.md)** | [简体中文](README_zh-Hans.md)
+
+<img src="docs/startup.png" alt="Six-Guns のロード画面" width="49%"> <img src="docs/ride.png" alt="馬に乗って荒野を探索" width="49%">
+
+</div>
+
+> [!NOTE]
+> ARM64 変換ツールとランタイムの開発に携わった sp00nznet 氏と [AndroidRecomp](third_party/androidrecomp) のコントリビューターの皆様に感謝します。
+
+## ✨ 主な機能
+
+- マウスでの照準操作、キーボードショートカット、ローカルセーブに対応。オフラインで遊べます。
+- 最大 **4K・60 FPS** で描画。対応 GPU では Intel XeSS 超解像と 2 倍のフレーム生成を利用できます。
+- ポータブル版にはグラフィックス用ランタイムと中国語を鮮明に表示するための Source Han Sans が付属します。プレイに開発ツールは不要です。
+
+<a name="requirements"></a>
+
+## 💻 必要環境
+
+- Windows 10 または 11（64 ビット）、Direct3D 12 対応 GPU、書き込み可能なフォルダー。
+- 正規に入手した Android 版 **Six-Guns 2.9.9a**。必要な APK 1 個と OBB 2 個は ZIP に含まれません。
+
+## 📦 インストール
+
+1. [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) から Windows x64 用 ZIP をダウンロードし、すべて展開します。DLL は `SixGuns-PC.exe` と同じ場所に置いてください。
+2. 元の `.apk` を `GameFiles` に入れます。
+3. データの外側のアーカイブを展開し、**main と patch の両方の `.obb`** を `GameFiles` に入れます。OBB 自体は展開しません。
+4. `SixGuns-PC.exe` を起動します。日本語名や複数階層のサブフォルダーも自動検索するので、別々の場所に入れても構いません。拡張子は変えず、毎回の起動に必要な 3 ファイルはそのまま残してください。
+
+```text
+SixGuns-PC.exe
+GameFiles/
+├── アプリ/Six-Guns.apk
+└── データ/Android/obb/com.gameloft.android.ANMP.GloftSXHM/
+    ├── main.29431.com.gameloft.android.ANMP.GloftSXHM.obb
+    └── patch.29523.com.gameloft.android.ANMP.GloftSXHM.obb
+```
+
+<details>
+<summary>ファイルの確認</summary>
+
+EXE のあるフォルダーで以下の PowerShell コマンドを実行します。`0` なら 3 ファイルとも正常です。`2` の場合はバージョンやファイルの破損を確認してください。
+
+```powershell
+(Start-Process .\SixGuns-PC.exe -ArgumentList '--verify-files' -Wait -PassThru).ExitCode
+```
+
+| ファイル | SHA-256 |
+| --- | --- |
+| APK | `224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37` |
+| main.29431 | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
+| patch.29523 | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
+
+</details>
+
+## 🌐 言語
+
+ゲームの言語設定は保存されます。PC 版の画面設定とグラフィックス設定は英語、簡体字中国語、繁体字中国語に対応します。日本語など、その他の言語ではこの 2 画面は英語になります。キーボードとマウスのチュートリアルは英語と簡体字中国語に対応します。
+
+## 💾 セーブデータと設定
+
+更新前にゲームを終了し、EXE と同じ場所にある `offline.sav`（進行状況）と `graphics.ini`（画面設定）をバックアップしてください。ログは `sessions` に保存されます。
+
+## 🎮 操作方法
+
+| アクション | キーボードとマウス |
+| --- | --- |
+| 移動・馬の方向転換 | WASD |
+| 射撃 / 照準 | 左クリック / 右長押し |
+| リロード / 爆弾を投げる / 回避 / 振り向く / キック | R / G / Space / T / V |
+| 次の武器 / 前の武器 | Q またはホイール下 / ホイール上 |
+| 照準を合わせていないときにカメラの距離を変更。可変倍率スコープのズームはホイールのみ | Ctrl + ホイール |
+| アイコン表示時に調べる・遮蔽物に隠れる | E |
+| 馬を呼ぶ・乗る・降りる / 加速 / 減速 | F / Shift / S |
+| マップ / 一時停止・戻る / ショップ / アイテムのクイック使用 | M / Esc / I / H |
+| 押している間カーソルを解放 / 自動キャプチャ切り替え | Alt / F9 |
+| ウィンドウサイズ調整 / ボーダーレス全画面 | F10 / F11 |
+
+## 🖥️ 画面とグラフィックス
+
+メインメニューの歯車から **Display** または **Graphics** を開き、**Apply** または Enter で保存します。Esc で未適用の変更を破棄します。
+
+初期設定は **1440p、ウィンドウ表示、垂直同期オン、60 FPS** です。ゲーム内部の更新は 25 Hz で、60 FPS では対応シーンの動きを補間します。フレーム生成には 60 FPS の設定が必要です。超解像をオフにすると FXAA または SMAA を選べます。異方性フィルタリングは最大 16 倍です。
+
+## 🛠️ ソースからのビルド
+
+PowerShell 7、MSVC x64 を含む Visual Studio、`fxc.exe` を含む Windows SDK、CMake 3.26 以降、Ninja、Python 3.12 をインストールします。[XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) を `sdk/XeSS-SDK-3.0.2` に展開し、ゲームの 3 ファイルをリポジトリ直下の `GameFiles` に入れます。
+
+```powershell
+python -m pip install -r tools/requirements-aot.txt
+.\Build.ps1
+.\SixGuns-PC.exe
+```
+
+ビルド時に zlib をダウンロードして検証し、APK 内の ARM64 ライブラリをローカルで変換します。初回は数分かかります。パスの指定には `-XeSS` と `-PythonExe` を使えます。オプションのフォントはソースに含まれません。
+
+## 🧩 互換性
+
+2.9.9a のみ対応します。ショップの操作はローカルセーブにのみ反映されます。オンラインサービスは利用できません。すべてのミッションや GPU での動作は未確認です。
+
+## ⚖️ ライセンス
+
+[MIT](LICENSE) ライセンスの対象は独自に作成した互換レイヤーのコードのみです。ゲーム本体、変換前後のゲームコード、アートワーク、名称、フォントの権利は付与されません。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) をご覧ください。本プロジェクトは Gameloft とは関係のない非公式移植です。

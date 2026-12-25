@@ -1,0 +1,115 @@
+<div align="center">
+
+<img src="docs/icon.png" alt="Six-Guns" width="120" height="120">
+
+# Six-Guns for PC
+
+**Ride across the Wild West on Windows with a mouse and keyboard.**
+
+[![Windows ZIP](https://img.shields.io/badge/download-Windows%20ZIP-4de7ca?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
+[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-8cc8eb?style=for-the-badge&labelColor=313f53)](#requirements)
+[![MIT](https://img.shields.io/badge/license-MIT-fa99eb?style=for-the-badge&labelColor=313f53)](LICENSE)
+
+**[English](README.md)** | [Español](README_es.md) | [Français](README_fr.md) | [日本語](README_ja.md) | [简体中文](README_zh-Hans.md)
+
+<img src="docs/startup.png" alt="Six-Guns loading screen" width="49%"> <img src="docs/ride.png" alt="Riding on horseback" width="49%">
+
+</div>
+
+> [!NOTE]
+> Thanks to sp00nznet and the [AndroidRecomp](third_party/androidrecomp) contributors for the ARM64 translator and runtime helpers used by this port.
+
+## ✨ Highlights
+
+- Play offline with mouse aiming, keyboard shortcuts and a local save.
+- Render at up to **4K and 60 FPS**. On supported GPUs, enable Intel XeSS Super Resolution and 2× frame generation.
+- The portable ZIP includes the graphics runtimes and Source Han Sans for sharper Chinese text. Players need no development tools.
+
+<a name="requirements"></a>
+
+## 💻 System requirements
+
+- Windows 10 or 11 (x64), a Direct3D 12 GPU and a writable folder.
+- Your own authorized Android copy of **Six-Guns 2.9.9a**. The APK and both OBB files are required and are excluded from the download.
+
+## 📦 Installation
+
+1. Extract the entire Windows x64 ZIP from [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases). Keep the DLLs beside `SixGuns-PC.exe`.
+2. Put the original `.apk` under `GameFiles`.
+3. Unpack the outer data archive and put **both** `.obb` files (main and patch) under `GameFiles`. Leave the OBB files intact.
+4. Run `SixGuns-PC.exe`. Keep all three files in place. Subfolders can be nested, have non-English names or differ between files. Keep the file extensions.
+
+```text
+SixGuns-PC.exe
+GameFiles/
+├── Android/Six-Guns.apk
+└── Data/Android/obb/com.gameloft.android.ANMP.GloftSXHM/
+    ├── main.29431.com.gameloft.android.ANMP.GloftSXHM.obb
+    └── patch.29523.com.gameloft.android.ANMP.GloftSXHM.obb
+```
+
+<details>
+<summary>Verify your files</summary>
+
+Run this in PowerShell beside the EXE. Exit code `0` means all three files passed. For `2`, check the version, file sizes and hashes.
+
+```powershell
+(Start-Process .\SixGuns-PC.exe -ArgumentList '--verify-files' -Wait -PassThru).ExitCode
+```
+
+| File | SHA-256 |
+| --- | --- |
+| APK | `224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37` |
+| main.29431 | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
+| patch.29523 | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
+
+</details>
+
+## 🌐 Languages
+
+The game remembers your language. PC display and graphics menus support English and both Simplified and Traditional Chinese. Other languages use English for these menus. Keyboard and mouse tutorial prompts are available in English and Simplified Chinese.
+
+## 💾 Saves and settings
+
+Close the game and back up `offline.sav` (progress) and `graphics.ini` (video settings) beside the EXE before updating. Logs are in `sessions`.
+
+## 🎮 Controls
+
+| Action | Keyboard and mouse |
+| --- | --- |
+| Move and steer | WASD |
+| Fire / aim | Left click / Hold right click |
+| Reload / throw bomb / roll / turn around / kick | R / G / Space / T / V |
+| Next / previous weapon | Q or wheel down / Wheel up |
+| Camera distance outside aim. Use the wheel alone to zoom with a variable scope | Ctrl + wheel |
+| Interact or use cover at the prompt | E |
+| Call, mount or dismount / gallop / slow down | F / Shift / S |
+| Map / pause or back / shop / quick supplies | M / Esc / I / H |
+| Hold to release pointer / toggle capture | Alt / F9 |
+| Fit window / borderless fullscreen | F10 / F11 |
+
+## 🖥️ Display and graphics
+
+Open the gear in the main menu. Choose **Display** or **Graphics**, then click **Apply** or press Enter. Esc discards pending changes.
+
+The default is **1440p, windowed, VSync on, 60 FPS**. The simulation runs at 25 Hz. At 60 FPS, supported scenes interpolate motion. Frame generation requires 60 FPS. With upscaling off, choose FXAA or SMAA and up to 16× anisotropic filtering.
+
+## 🛠️ Build from source
+
+Install PowerShell 7, Visual Studio with MSVC x64, the Windows SDK with `fxc.exe`, CMake 3.26+, Ninja and Python 3.12. Extract [XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) to `sdk/XeSS-SDK-3.0.2`. Place the three files in `GameFiles` at the repository root.
+
+```powershell
+python -m pip install -r tools/requirements-aot.txt
+.\Build.ps1
+.\SixGuns-PC.exe
+```
+
+The build downloads and verifies zlib and translates the ARM64 library from your APK locally. The first build takes several minutes. Use `-XeSS` or `-PythonExe` for custom paths. The optional font is separate from the source.
+
+## 🧩 Compatibility
+
+This port targets 2.9.9a. Store changes affect the local save only. Online services are unavailable. Testing has not covered every mission or GPU.
+
+## ⚖️ License
+
+The [MIT](LICENSE) license covers only this project's original compatibility code. It grants no rights to the game, original or translated game code, artwork, names or fonts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This unofficial project is independent of Gameloft.
