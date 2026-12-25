@@ -6,9 +6,9 @@
 
 **Windows でマウスとキーボードを使い、西部の荒野を駆け抜けよう。**
 
-[![PC version](https://img.shields.io/badge/release-v1.0.0-4de7ca?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
-[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-8cc8eb?style=for-the-badge&labelColor=313f53)](#requirements)
-[![MIT](https://img.shields.io/badge/license-MIT-fa99eb?style=for-the-badge&labelColor=313f53)](LICENSE)
+[![PC version](https://img.shields.io/badge/release-v1.0.0-fdcd71?style=for-the-badge&labelColor=4e2c18)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
+[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=4e2c18)](#requirements)
+[![MIT](https://img.shields.io/badge/license-MIT-f5d6a9?style=for-the-badge&labelColor=4e2c18)](LICENSE)
 
 [English](README.md) | [Español](README_es.md) | [Français](README_fr.md) | **[日本語](README_ja.md)** | [简体中文](README_zh-Hans.md)
 
