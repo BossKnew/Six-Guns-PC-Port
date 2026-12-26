@@ -22,6 +22,7 @@
 ## ✨ Points forts
 
 - Jouez hors ligne avec la visée à la souris, des raccourcis clavier et une sauvegarde locale.
+- La **boutique hors ligne** propose toutes les fonctionnalités habituelles de la boutique en ligne. Obtenez gratuitement les 22 packs de ressources, activez ou renouvelez votre statut VIP et passez au rang supérieur.
 - Le rendu atteint **4K et 60 images/s**. Les cartes compatibles permettent d’activer la super-résolution Intel XeSS et la génération d’images 2×.
 - Le ZIP portable inclut les bibliothèques graphiques et la police Source Han Sans pour un affichage plus net du chinois. Aucun outil de développement à installer pour jouer.
 

@@ -22,6 +22,7 @@
 ## ✨ Características
 
 - Juega sin conexión con apuntado por ratón, atajos de teclado y partidas locales.
+- La **tienda sin conexión** ofrece todas las funciones habituales de la tienda en línea. Consigue gratis los 22 paquetes de recursos y activa, mejora o renueva tu membresía VIP.
 - Hasta **4K y 60 FPS** de renderizado. Las GPU compatibles permiten usar la superresolución Intel XeSS y la generación de fotogramas 2×.
 - El ZIP portátil incluye las bibliotecas gráficas y la fuente Source Han Sans para mejorar la nitidez del texto chino. No necesitas herramientas de desarrollo para jugar.
 

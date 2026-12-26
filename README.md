@@ -22,6 +22,7 @@
 ## ✨ Highlights
 
 - Play offline with mouse aiming, keyboard shortcuts and a local save.
+- The **offline shop** offers all the standard features of the online shop. Get all 22 resource packs for free and enjoy full VIP benefits, including activation, upgrades, and renewals.
 - Render at up to **4K and 60 FPS**. On supported GPUs, enable Intel XeSS Super Resolution and 2× frame generation.
 - The portable ZIP includes the graphics runtimes and Source Han Sans for sharper Chinese text. Players need no development tools.
 
