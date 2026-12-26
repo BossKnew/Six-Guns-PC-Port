@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> Gracias a sp00nznet y a los colaboradores de [AndroidRecomp](third_party/androidrecomp) por el traductor ARM64 y las funciones de ejecución que usa este proyecto.
+> Gracias a [@sp00nznet](https://github.com/sp00nznet) y a los colaboradores de [AndroidRecomp](third_party/androidrecomp) por el traductor ARM64 y las funciones de ejecución que usa este proyecto.
 
 ## ✨ Características
 

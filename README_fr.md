@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> Merci à sp00nznet et aux contributeurs d’[AndroidRecomp](third_party/androidrecomp) pour le traducteur ARM64 et les fonctions d’exécution utilisés dans ce portage.
+> Merci à [@sp00nznet](https://github.com/sp00nznet) et aux contributeurs d’[AndroidRecomp](third_party/androidrecomp) pour le traducteur ARM64 et les fonctions d’exécution utilisés dans ce portage.
 
 ## ✨ Points forts
 

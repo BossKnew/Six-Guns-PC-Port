@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> 感谢 sp00nznet 和 [AndroidRecomp](third_party/androidrecomp) 贡献者提供本项目使用的 ARM64 转换器与运行时支持。
+> 感谢 [@sp00nznet](https://github.com/sp00nznet) 和 [AndroidRecomp](third_party/androidrecomp) 贡献者提供本项目使用的 ARM64 转换器与运行时支持。
 
 ## ✨ 主要特色
 

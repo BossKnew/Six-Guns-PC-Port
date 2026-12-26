@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> Thanks to sp00nznet and the [AndroidRecomp](third_party/androidrecomp) contributors for the ARM64 translator and runtime helpers used by this port.
+> Thanks to [@sp00nznet](https://github.com/sp00nznet) and the [AndroidRecomp](third_party/androidrecomp) contributors for the ARM64 translator and runtime helpers used by this port.
 
 ## ✨ Highlights
 

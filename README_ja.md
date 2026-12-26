@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> ARM64 変換ツールとランタイムの開発に携わった sp00nznet 氏と [AndroidRecomp](third_party/androidrecomp) のコントリビューターの皆様に感謝します。
+> ARM64 変換ツールとランタイムの開発に携わった [@sp00nznet](https://github.com/sp00nznet) 氏と [AndroidRecomp](third_party/androidrecomp) のコントリビューターの皆様に感謝します。
 
 ## ✨ 主な機能
 
