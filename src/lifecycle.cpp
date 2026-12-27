@@ -773,7 +773,6 @@ Android::Ui Android::ui() const {
 }
 void Android::frame(bool desktop) {
     require(screen.resumed && screen.ready && screen.graphics,"renderer not ready");
-    video.drawn=false;
     if(desktopControl.input) pcFrame();
     const auto page=(video.open() || video.current.xess || video.current.xessFg)?ui():Ui{};
     if(video.open() && page.menu!=GraphicsMenu::options) video.cancel();
@@ -823,7 +822,7 @@ void Android::frame(bool desktop) {
             cpu.store<u32>(game+0xcd4,0);
         screen.graphics->finishScene(skip && drawCount()==before);
     }
-    if(drawCount()!=before) screen.graphics->finishDisplay(video);
+    if(drawCount()!=before) screen.graphics->finishDisplay();
     // A replay with no swap chain never calls present().
     if(!desktop && !profile.empty() && drawCount()!=before) restoreReward();
     if(!desktop || drawCount()==before) screen.graphics->finishFrame();

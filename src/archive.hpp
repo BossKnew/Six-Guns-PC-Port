@@ -7,7 +7,7 @@ class Package {
     const u8* view=nullptr;
     size_t size=0;
 public:
-    enum class Profile {Direct,MainObb,PatchObb,ChineseFont};
+    enum class Profile {Direct,MainObb,PatchObb};
     explicit Package(const std::filesystem::path& path, Profile profile=Profile::Direct);
     Package(const Package&)=delete;
     Package& operator=(const Package&)=delete;

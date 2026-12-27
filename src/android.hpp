@@ -13,7 +13,6 @@
 namespace sg {
 class Playback;
 class Android {
-    friend struct MotionBenchmark;
     using Words=std::vector<u64>;
     Cpu cpu;
     PcController desktopControl;
@@ -38,17 +37,12 @@ class Android {
     void closeStore();
     bool storeAward(u32 product);
     u64 renderedMenu{};
-    std::map<std::wstring,u64,std::less<>> menuLabels;
+    std::map<string,u64,std::less<>> menuLabels;
     // FontMgr's sprite count, font tables and character map (0x08..0x2b).
     // The dynamic glyph provider and animation scales stay with the game.
     using FontTables=std::array<u32,9>;
     u64 menuFontManager{};
     std::optional<FontTables> latinFonts;
-    struct CjkFont {
-        u64 library{},source{},mapping{};
-        bool traditional=false;
-    } cjk;
-    void loadFontLanguage(u64 manager,u32 id);
     u64 lastSpinner{},merged{};
     struct Native {
         u64 original{},gate{},calls{},checks{},units{};

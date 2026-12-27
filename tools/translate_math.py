@@ -21,7 +21,8 @@ def emit(code, coefficients, name, pc, count, arrays, signature):
     hidden=False
     pages = {}
     arrays = {**arrays, 31: ("scratch", 4)}
-    ops = {0x1e202800: "+", 0x1e203800: "-", 0x1e200800: "*"}
+    # Match the full-image backend's invalid-operation and NaN selection.
+    ops = {0x1e202800: "arc_fadd32", 0x1e203800: "arc_fsub32", 0x1e200800: "arc_fmul32"}
 
     def mem(base, offset):
         if base in arrays:
@@ -78,12 +79,12 @@ def emit(code, coefficients, name, pc, count, arrays, signature):
                 lines.append(f"    {dest} = {reg};")
             continue
         if op & 0xffe0fc00 in ops:
-            expr = f"v[{n}] {ops[op & 0xffe0fc00]} v[{m}]"
+            expr = f"{ops[op & 0xffe0fc00]}(v[{n}],v[{m}])"
         elif op & 0xfffffc00 == 0x1e214000:
             expr = f"-v[{n}]"
         elif op & 0xffe08000 in (0x1f000000, 0x1f208000):
             sign = "-" if op & 0x200000 else ""
-            expr = f"std::fma(v[{n}],v[{m}],{sign}v[{a}])"
+            expr = f"arc_fma32(v[{n}],v[{m}],{sign}v[{a}])"
         elif op == 0x32091be8:
             lines.append("    w[8] = 1.0f;")
             continue

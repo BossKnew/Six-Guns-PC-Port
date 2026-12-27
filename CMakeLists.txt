@@ -29,7 +29,7 @@ add_library(sg_inflate STATIC ${zdir}/adler32.c ${zdir}/crc32.c ${zdir}/inffast.
   ${zdir}/inflate.c ${zdir}/inftrees.c ${zdir}/uncompr.c ${zdir}/zutil.c)
 target_include_directories(sg_inflate SYSTEM PUBLIC "${zdir}")
 set(host_sources
-    src/desktop.cpp src/display.cpp src/menu.cpp src/pc_input.cpp src/playback.cpp src/typeface.cpp
+    src/desktop.cpp src/display.cpp src/menu.cpp src/pc_input.cpp src/playback.cpp
     src/android.cpp src/bootstrap.cpp src/dalvik.cpp src/dex.cpp src/jni.cpp src/json.cpp
     src/lifecycle.cpp src/presentation.cpp src/scheduler.cpp src/thread.cpp
     src/archive.cpp src/elf.cpp src/guest_files.cpp src/platform.cpp src/profile.cpp src/streams.cpp
@@ -100,11 +100,11 @@ set_property(SOURCE src/archive.cpp src/bootstrap.cpp src/elf.cpp src/dex.cpp sr
     src/desktop.cpp src/profile.cpp src/windows.cpp src/json.cpp
     src/jni.cpp src/guest_files.cpp src/streams.cpp src/playback.cpp src/presentation.cpp
     APPEND PROPERTY COMPILE_OPTIONS "$<$<CONFIG:Release>:/Os>")
-target_link_libraries(sg-core PUBLIC sg_inflate bcrypt crypt32 windowsapp d3d12 dxgi d3dcompiler dwrite windowscodecs ole32 user32 gdi32 xaudio2)
+target_link_libraries(sg-core PUBLIC sg_inflate bcrypt crypt32 windowsapp d3d12 dxgi d3dcompiler ole32 user32 gdi32 xaudio2)
 set(staticlib "${CMAKE_SOURCE_DIR}/build/static-image/sg-static.lib")
 add_custom_command(OUTPUT "${staticlib}"
   COMMAND "${SG_AOT_PYTHON}" -B "${CMAKE_SOURCE_DIR}/tools/static_image.py" --jobs 8
-  DEPENDS tools/arc_image.py tools/static_image.py tools/aot_build.py tools/translate_arc.py src/static_abi.h src/hot.cpp
+  DEPENDS tools/arc_image.py tools/static_image.py src/static_abi.h src/hot.cpp
     third_party/androidrecomp/lifter.py third_party/androidrecomp/arm64_context.h
   VERBATIM)
 add_custom_target(sg-static DEPENDS "${staticlib}")
@@ -112,7 +112,7 @@ set(extra "${aotdir}/static_targets.c")
 set(leaves "${aotdir}/static_leaves.c")
 add_custom_command(OUTPUT "${extra}" "${leaves}"
   COMMAND "${SG_AOT_PYTHON}" -B "${CMAKE_SOURCE_DIR}/tools/static_targets.py" "${extra}" "${leaves}"
-  DEPENDS "${staticlib}" tools/static_targets.py tools/translate_arc.py VERBATIM)
+  DEPENDS "${staticlib}" tools/static_targets.py tools/static_image.py tools/arc_image.py tools/translate_arc.py VERBATIM)
 add_library(sg-addresses STATIC "${extra}" "${leaves}")
 target_include_directories(sg-addresses PRIVATE src third_party/androidrecomp)
 target_compile_options(sg-addresses PRIVATE /std:c11 /utf-8 /bigobj /fp:precise)

@@ -13,10 +13,10 @@ struct Perf {
     // Sparse stall diagnostics, independent of expensive per-service tracing.
     static inline thread_local u64 fenceNs=0,swapNs=0,peerNs=0;
     struct RenderCosts {
-        u64 texture{},upload{},decode{},pipeline{},replayWait{},font{};
+        u64 texture{},upload{},decode{},pipeline{},replayWait{};
         string fields() const {
-            return format(" texture_ms={:.3f} upload_ms={:.3f} decode_ms={:.3f} pso_ms={:.3f} replay_wait_ms={:.3f} font_ms={:.3f}",
-                texture*1e-6,upload*1e-6,decode*1e-6,pipeline*1e-6,replayWait*1e-6,font*1e-6);
+            return format(" texture_ms={:.3f} upload_ms={:.3f} decode_ms={:.3f} pso_ms={:.3f} replay_wait_ms={:.3f}",
+                texture*1e-6,upload*1e-6,decode*1e-6,pipeline*1e-6,replayWait*1e-6);
         }
     };
     static thread_local RenderCosts render;

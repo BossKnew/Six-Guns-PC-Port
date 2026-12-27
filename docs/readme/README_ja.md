@@ -1,30 +1,30 @@
 <div align="center">
 
-<img src="docs/icon.png" alt="Six-Guns" width="120" height="120">
+<img src="../icon.png" alt="Six-Guns" width="120" height="120">
 
 # Six-Guns PC 版
 
 **Windows でマウスとキーボードを使い、西部の荒野を駆け抜けよう。**
 
-[![PC version](https://img.shields.io/badge/release-v1.0.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
-[![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
-[English](README.md) | [Español](README_es.md) | [Français](README_fr.md) | **[日本語](README_ja.md)** | [简体中文](README_zh-Hans.md)
+[English](../../README.md) | [Español](README_es.md) | [Français](README_fr.md) | **[日本語](README_ja.md)** | [简体中文](README_zh-Hans.md)
 
-<img src="docs/startup.png" alt="Six-Guns のロード画面" width="49%"> <img src="docs/ride.png" alt="馬に乗って荒野を探索" width="49%">
+<img src="../startup.png" alt="Six-Guns のロード画面" width="49%"> <img src="../ride.png" alt="馬に乗って荒野を探索" width="49%">
 
 </div>
 
 > [!NOTE]
-> ARM64 変換ツールとランタイムの開発に携わった [@sp00nznet](https://github.com/sp00nznet) 氏と [AndroidRecomp](third_party/androidrecomp) のコントリビューターの皆様に感謝します。
+> ARM64 変換ツールとランタイムの開発に携わった [@sp00nznet](https://github.com/sp00nznet) 氏と [AndroidRecomp](../../third_party/androidrecomp) のコントリビューターの皆様に感謝します。
 
 ## ✨ 主な機能
 
 - マウスでの照準操作、キーボードショートカット、ローカルセーブに対応。オフラインで遊べます。
 - **オフラインショップ**では、オンラインショップの通常機能をすべて利用できます。全 22 種類の資源パックを無料で入手でき、VIP の有効化、ランクアップ、期間延長にも対応しています。
 - 最大 **4K・60 FPS** で描画。対応 GPU では Intel XeSS 超解像と 2 倍のフレーム生成を利用できます。
-- ポータブル版にはグラフィックス用ランタイムと中国語を鮮明に表示するための Source Han Sans が付属します。プレイに開発ツールは不要です。
+- ポータブル版にはグラフィックス用ランタイムが付属します。プレイに開発ツールは不要です。
 
 <a name="requirements"></a>
 
@@ -34,6 +34,8 @@
 - 正規に入手した Android 版 **Six-Guns 2.9.9a**。必要な APK 1 個と OBB 2 個は ZIP に含まれません。
 
 ## 📦 インストール
+
+**v1.1.0** の Windows 版 ZIP はまだ公開されていません。現時点では[ソースからビルド](#build)してください。以下は公開済みの Windows 版のインストール手順です。
 
 1. [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) から Windows x64 用 ZIP をダウンロードし、すべて展開します。DLL は `SixGuns-PC.exe` と同じ場所に置いてください。
 2. 元の `.apk` を `GameFiles` に入れます。
@@ -68,7 +70,7 @@ EXE のあるフォルダーで以下の PowerShell コマンドを実行しま�
 
 ## 🌐 言語
 
-ゲームの言語設定は保存されます。PC 版の画面設定とグラフィックス設定は英語、簡体字中国語、繁体字中国語に対応します。日本語など、その他の言語ではこの 2 画面は英語になります。キーボードとマウスのチュートリアルは英語と簡体字中国語に対応します。
+ゲームは選択した言語を記憶し、オリジナルのフォントを使用します。PC 版の **Display** と **Graphics** メニューは常に英語で表示されます。英語、簡体字中国語、繁体字中国語を選ぶと、キーボードとマウスの操作ガイドは英語で表示されます。ストーリーやクエストの文章は選択した言語のままです。
 
 ## 💾 セーブデータと設定
 
@@ -91,13 +93,15 @@ EXE のあるフォルダーで以下の PowerShell コマンドを実行しま�
 
 ## 🖥️ 画面とグラフィックス
 
-メインメニューの歯車から **Display** または **Graphics** を開き、**Apply** または Enter で保存します。Esc で未適用の変更を破棄します。
+メインメニューの歯車から **Display** または **Graphics** を開きます。**Restore Defaults** で現在のページだけを初期設定に戻せます。**Apply** または Enter で保存し、Esc で未保存の変更を破棄します。
 
 初期設定は **1440p、ウィンドウ表示、垂直同期オン、60 FPS** です。ゲーム内部の更新は 25 Hz で、60 FPS では対応シーンの動きを補間します。フレーム生成には 60 FPS の設定が必要です。超解像をオフにすると FXAA または SMAA を選べます。異方性フィルタリングは最大 16 倍です。
 
+<a name="build"></a>
+
 ## 🛠️ ソースからのビルド
 
-PowerShell 7、MSVC x64 を含む Visual Studio、`fxc.exe` を含む Windows SDK、CMake 3.26 以降、Ninja、Python 3.12 をインストールします。[XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) を `sdk/XeSS-SDK-3.0.2` に展開し、ゲームの 3 ファイルをリポジトリ直下の `GameFiles` に入れます。
+PowerShell 7、MSVC x64 と Windows 用 C++ CMake ツールを含む Visual Studio、`fxc.exe` を含む Windows SDK、CMake 3.26 以降、Ninja、Python 3.12 をインストールします。[XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) を `sdk/XeSS-SDK-3.0.2` に展開し、ゲームの 3 ファイルをリポジトリ直下の `GameFiles` に入れます。
 
 ```powershell
 python -m pip install -r tools/requirements-aot.txt
@@ -105,12 +109,16 @@ python -m pip install -r tools/requirements-aot.txt
 .\SixGuns-PC.exe
 ```
 
-ビルド時に zlib をダウンロードして検証し、APK 内の ARM64 ライブラリをローカルで変換します。初回は数分かかります。パスの指定には `-XeSS` と `-PythonExe` を使えます。オプションのフォントはソースに含まれません。
+ビルド時に zlib をダウンロードして検証し、APK 内の ARM64 ライブラリをローカルで変換します。初回は数分かかります。パスの指定には `-XeSS` と `-PythonExe` を使えます。
+
+ゲームファイルなしで[変換ツールのテスト](../../tests)を実行するには、リポジトリのルートで x64 用の Developer PowerShell を開き、`python -m unittest discover -s tests` を実行します。
 
 ## 🧩 互換性
+
+v1.1.0 では、ダイアログの枠線が途切れる問題と設定画面下部のボタンのずれを修正しました。ARM64 変換ツールでは、算術演算の境界値の扱いを修正し、分岐先の検証範囲を広げました。
 
 2.9.9a のみ対応します。ショップの操作はローカルセーブにのみ反映されます。オンラインサービスは利用できません。すべてのミッションや GPU での動作は未確認です。
 
 ## ⚖️ ライセンス
 
-[MIT](LICENSE) ライセンスの対象は独自に作成した互換レイヤーのコードのみです。ゲーム本体、変換前後のゲームコード、アートワーク、名称、フォントの権利は付与されません。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) をご覧ください。本プロジェクトは Gameloft とは関係のない非公式移植です。
+[MIT](../../LICENSE) ライセンスの対象は独自に作成した互換レイヤーのコードのみです。ゲーム本体、変換前後のゲームコード、アートワーク、名称、フォントの権利は付与されません。詳細は [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) をご覧ください。本プロジェクトは Gameloft とは関係のない非公式移植です。

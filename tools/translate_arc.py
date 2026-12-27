@@ -1,16 +1,12 @@
 """Generate whole-function x64 kernels with the MIT androidrecomp lifter.
 
-The input must already be authenticated by aot_build.lower. No arbitrary
+The input must already be verified by arc_image.read_image. No arbitrary
 guest address becomes a native pointer. Only the two bounded input copies
 and a private aligned stack are made visible to a lifted function.
 """
-import io
 import re
-import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-ARC = ROOT / "third_party/androidrecomp"
+from arc_image import function_lifter
 
 # RVA, X0 and X1 object sizes, return kind. 0 and 1 are in-place outputs,
 # 2 returns a boolean. X0 is preserved on all in-place paths in this image.
@@ -27,16 +23,12 @@ LEAVES = [
     (0x12696ec,16,0,2), (0x1269718,8,0,0), (0x1269a90,64,64,2),
 ]
 
+# Additional local calls made by arc_host.cpp need both declarations and bodies.
+LOCAL_LEAVES = [pc for pc, *_ in LEAVES] + [0x9ff6dc, 0xa5ac98, 0x9f913c, 0xd02a40]
+
+
 def generate(code):
-    sys.path[:0] = [str(ARC), str(ROOT/"build/analysis-local")]
-    import lifter as arc
-    elf = arc.ELFFile(io.BytesIO(code))
-    syms = {s["st_value"]:(s.name,s["st_size"]) for s in elf.get_section_by_name(".dynsym").iter_symbols()
-            if s["st_info"]["type"]=="STT_FUNC" and s["st_value"]}
-    worker = arc.Lifter()
-    worker.pc_notes = False
-    worker.image_sections = arc.data_sections(elf)
-    worker.plt_names = arc.plt_symbols(elf)
+    worker, syms = function_lifter(code)
     meta = []
     body = ['#include "arm64_context.h"', 'namespace sg::aot { namespace {']
     header = ['namespace sg::aot {',

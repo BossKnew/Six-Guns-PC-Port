@@ -117,7 +117,7 @@ void Graphics::State::replayScene(bool count) {
     }
     if(!temporal.drawn && spatialAA()) {
         filterDone=true;
-        if(scene.nativeEnd) displayPass(GraphicsMenu{},true);
+        if(scene.nativeEnd) displayPass();
         if(scene.nativeEnd<scene.draws.size()) {
             // The prefix may be a worker's prepended list. Preserve the
             // exact ordering of text, clipping quads and overlapping panels.

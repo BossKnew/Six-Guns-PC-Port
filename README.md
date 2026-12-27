@@ -6,11 +6,11 @@
 
 **Ride across the Wild West on Windows with a mouse and keyboard.**
 
-[![PC version](https://img.shields.io/badge/release-v1.0.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](LICENSE)
 
-**[English](README.md)** | [Español](README_es.md) | [Français](README_fr.md) | [日本語](README_ja.md) | [简体中文](README_zh-Hans.md)
+**[English](README.md)** | [Español](docs/readme/README_es.md) | [Français](docs/readme/README_fr.md) | [日本語](docs/readme/README_ja.md) | [简体中文](docs/readme/README_zh-Hans.md)
 
 <img src="docs/startup.png" alt="Six-Guns loading screen" width="49%"> <img src="docs/ride.png" alt="Riding on horseback" width="49%">
 
@@ -24,7 +24,7 @@
 - Play offline with mouse aiming, keyboard shortcuts and a local save.
 - The **offline shop** offers all the standard features of the online shop. Get all 22 resource packs for free and enjoy full VIP benefits, including activation, upgrades, and renewals.
 - Render at up to **4K and 60 FPS**. On supported GPUs, enable Intel XeSS Super Resolution and 2× frame generation.
-- The portable ZIP includes the graphics runtimes and Source Han Sans for sharper Chinese text. Players need no development tools.
+- The portable ZIP includes the graphics runtimes. Players need no development tools.
 
 <a name="requirements"></a>
 
@@ -34,6 +34,8 @@
 - Your own authorized Android copy of **Six-Guns 2.9.9a**. The APK and both OBB files are required and are excluded from the download.
 
 ## 📦 Installation
+
+**v1.1.0** is currently available [from source](#build) only. The steps below apply to published Windows builds.
 
 1. Extract the entire Windows x64 ZIP from [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases). Keep the DLLs beside `SixGuns-PC.exe`.
 2. Put the original `.apk` under `GameFiles`.
@@ -68,7 +70,7 @@ Run this in PowerShell beside the EXE. Exit code `0` means all three files passe
 
 ## 🌐 Languages
 
-The game remembers your language. PC display and graphics menus support English and both Simplified and Traditional Chinese. Other languages use English for these menus. Keyboard and mouse tutorial prompts are available in English and Simplified Chinese.
+The game remembers your language and uses its original fonts. The PC menus **Display** and **Graphics** always use English. If you select English, Simplified Chinese or Traditional Chinese, the game shows keyboard and mouse prompts in English. Story and quest text remains in your chosen language.
 
 ## 💾 Saves and settings
 
@@ -91,13 +93,15 @@ Close the game and back up `offline.sav` (progress) and `graphics.ini` (video se
 
 ## 🖥️ Display and graphics
 
-Open the gear in the main menu. Choose **Display** or **Graphics**, then click **Apply** or press Enter. Esc discards pending changes.
+Click the gear in the main menu and choose **Display** or **Graphics**. **Restore Defaults** resets only the current page. Click **Apply** or press Enter to save. Esc discards unsaved changes.
 
 The default is **1440p, windowed, VSync on, 60 FPS**. The simulation runs at 25 Hz. At 60 FPS, supported scenes interpolate motion. Frame generation requires 60 FPS. With upscaling off, choose FXAA or SMAA and up to 16× anisotropic filtering.
 
+<a name="build"></a>
+
 ## 🛠️ Build from source
 
-Install PowerShell 7, Visual Studio with MSVC x64, the Windows SDK with `fxc.exe`, CMake 3.26+, Ninja and Python 3.12. Extract [XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) to `sdk/XeSS-SDK-3.0.2`. Place the three files in `GameFiles` at the repository root.
+Install PowerShell 7, Visual Studio with MSVC x64 and C++ CMake tools for Windows, the Windows SDK with `fxc.exe`, CMake 3.26+, Ninja and Python 3.12. Extract [XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) to `sdk/XeSS-SDK-3.0.2`. Place the three files in `GameFiles` at the repository root.
 
 ```powershell
 python -m pip install -r tools/requirements-aot.txt
@@ -105,9 +109,13 @@ python -m pip install -r tools/requirements-aot.txt
 .\SixGuns-PC.exe
 ```
 
-The build downloads and verifies zlib and translates the ARM64 library from your APK locally. The first build takes several minutes. Use `-XeSS` or `-PythonExe` for custom paths. The optional font is separate from the source.
+The build downloads and verifies zlib and translates the ARM64 library from your APK locally. The first build takes several minutes. Use `-XeSS` or `-PythonExe` for custom paths.
+
+To run the [translator tests](tests) without game files, open an x64 Developer PowerShell at the repository root and run `python -m unittest discover -s tests`.
 
 ## 🧩 Compatibility
+
+Version 1.1.0 fixes gaps in dialog borders and aligns the buttons at the bottom of the settings pages. The ARM64 translator now handles arithmetic edge cases more accurately and checks more branch targets.
 
 This port targets 2.9.9a. Store changes affect the local save only. Online services are unavailable. Testing has not covered every mission or GPU.
 

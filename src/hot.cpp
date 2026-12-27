@@ -1,5 +1,4 @@
 #include "android.hpp"
-#include "typeface.hpp"
 #include "mixer.hpp"
 #include "performance.hpp"
 #include <cmath>
@@ -419,7 +418,7 @@ void Android::bindCalls(u64 pcm) {
     scalarErase={};
     arc::initialize(cpu);
     std::vector<Cpu::Direct> calls;
-    // Local 2.9.9a controller and tutorial only. Each BL is checked against
+    // Local 2.9.9a controls and UI rendering. Each BL is checked against
     // its original target by bindGameImage before enabling the desktop path.
     if(kernels.contains("native.pc.Stick")) {
         auto pcCall=[&](const char* id,u64 site,u64 target,u64 original=0) {
@@ -427,6 +426,12 @@ void Android::bindCalls(u64 pcm) {
             kernels.emplace(id,Native{original?original:target,gate});
             calls.push_back({site,target,gate,true});
         };
+        // LayerText::RenderButton uses separate edge tiles even for a
+        // single line. Restrict the minimum to these two draw-time queries.
+        pcCall("native.panelColumns",0x30b51f70,0x30b52a5c);
+        pcCall("native.panelRows",0x30b51f80,0x30b52ae8);
+        // Sprite::PaintModule sets the rotation pivot here for centered art.
+        pcCall("native.panelMirror",0x30d04a24,0x30918df0,0x30a17380);
         pcCall("native.pc.Tick",0x30a2d030,0x30a2fc74);
         // The two local movement readers use direct calls rather than
         // the imported methods used by the camera. Keep JoystickHW intact.
@@ -608,7 +613,6 @@ u64 Android::substitute(string_view key,u64 pc) {
         {0xc33878,"_ZN15Menu_MainMenu3D8RenderUIEii","homeRender"},
         {0xb8bef0,"_ZN16Menu_IGM_Options8RenderUIEii","optionsRender"},
         {0xd0f4c4,"_ZN7FontMgr9LoadFontsEN9StringMgr12LanguageEnumEb","loadFonts"},
-        {0xda8ae0,"FT_New_Memory_Face","memoryFace"},
         {0x9dd010,"_ZNK5boost9unordered6detail5tableINS1_3mapINSt6__ndk19allocatorINS4_4pairIKN3pig6StringEN5clara6RecordEEEEES8_SB_NS_4hashIS8_EENS4_8equal_toIS8_EEEEE9find_nodeERS9_","record"},
         {0x9dd058,"_ZNK5boost9unordered6detail10table_implINS1_3mapINSt6__ndk19allocatorINS4_4pairIKN3pig6StringEN5clara6RecordEEEEES8_SB_NS_4hashIS8_EENS4_8equal_toIS8_EEEEE14find_node_implIS8_SH_EENS0_15iterator_detail8iteratorINS1_8ptr_nodeISC_EEEEmRKT_RKT0_","recordBucket"},
         {0x9ff694,"_ZNK5clara6Entity8IsHiddenEv","hidden"},
@@ -734,57 +738,45 @@ u64 Android::substitute(string_view key,u64 pc) {
     return pc;
 }
 
-// FontMgr creates the dynamic glyph provider before reading the profile.
-// Its first FTGlyphSource outlives every language pack, including switches
-// made in Options. Change its face only when the regional variant changes.
-void Android::loadFontLanguage(u64 manager,u32 id) {
-    // A new language pack may reuse the previous allocation.
-    desktopControl.textPack=0;
-    video.language=uiLanguage(id);
-    const bool tc=video.language==UiLanguage::Traditional;
-    if(screen.graphics && (tc || video.language==UiLanguage::Simplified))
-        screen.graphics->prepareFonts(cpu,tc);
-    std::cout<<format("FONT language={} video={}\n",id,tc?"zh-Hant":video.language==UiLanguage::Simplified?"zh-Hans":"en");
-    if(!cjk.source || tc==cjk.traditional || cpu.load<u64>(manager+0x38)!=cjk.source) return;
-    const auto selected=tc?zh::Face::TC:zh::Face::SC;
-    const auto& bytes=zh::outline(selected);
-    const auto mapped=cpu.mapFile(bytes);
-    const auto previous=cpu.load<u64>(cjk.source);
-    const auto result=cpu.call(0x30da8ae0,{cjk.library,mapped,bytes.size(),0,cjk.source}); // FT_New_Memory_Face
-    const auto replacement=cpu.load<u64>(cjk.source);
-    if(result || cpu.call(0x30da9cf0,{replacement,0x756e6963})) { // FT_Select_Charmap(UNICODE)
-        cpu.store(cjk.source,previous);
-        if(!result) cpu.call(0x30da901c,{replacement});
-        cpu.unmapFile(mapped,bytes.size());
-        std::cout<<"FONT keeping previous CJK outline after load failure\n";
-        return;
-    }
-    // SC and TC share the same outlines and glyph IDs in this TTC, but
-    // character-to-glyph mappings differ. Discard cached text layouts.
-    cpu.call(0x30d1ed28,{cjk.source+0x38}); // FTGlyphSource glyph table cache::clear
-    if(!cpu.call(0x30da901c,{previous})) // FT_Done_Face releases the old mapping
-        cpu.unmapFile(cjk.mapping,zh::outline(tc?zh::Face::SC:zh::Face::TC).size());
-    cjk.mapping=mapped;
-    cjk.traditional=tc;
-    std::cout<<format("FONT CJK outline={} bytes={} result=0\n",zh::name(selected),bytes.size());
-}
-
 u64 Android::accelerated(const string& name,Native& k) {
     if(name.starts_with("native.pc.")) {
         ++k.calls;
         return pcDispatch(name,k.original);
     }
     if(name.starts_with("native.store.")) return storeService(name,k);
+    if(name=="native.panelRows" || name=="native.panelColumns") {
+        ++k.calls;
+        // A count below two makes the middle of the far edge subtract
+        // a tile while both corners remain at least one tile apart.
+        const int count=int(cpu.call(k.original,{cpu.arg(0)}));
+        if(count<2) ++k.units;
+        return std::max(2,count);
+    }
+    if(name=="native.panelMirror") {
+        ++k.calls;
+        // With flag 0x80 the game subtracts half the unsigned size before
+        // applying signed module scales. A negative axis then rotates a
+        // whole tile away from its center. Use the original UV flip path
+        // for unit mirrors, leaving the layer's rotation and zoom intact.
+        const auto scalar=[&](int i){return std::bit_cast<float>(u32(cpu.reg(UC_ARM64_REG_S0+i)));};
+        const auto x=scalar(9),y=scalar(10);
+        if(cpu.reg(UC_ARM64_REG_X23)==0x80 && scalar(8)==0 &&
+           std::abs(x)==1 && std::abs(y)==1 && (x<0 || y<0)) {
+            cpu.set(UC_ARM64_REG_X23,0x80|(x<0?0x10:0)|(y<0?0x20:0));
+            ++k.units;
+        }
+        return cpu.forward(k.original);
+    }
     if(name=="native.loadFonts") {
         ++k.calls;
         const u64 manager=cpu.arg(0),flags=cpu.arg(2);
         const auto id=u32(cpu.arg(1));
-        loadFontLanguage(manager,id);
+        desktopControl.textPack=0; // A new language pack can reuse its old address.
         const auto result=cpu.call(k.original,{manager,id,flags});
         // Non-Latin packs replace even the ASCII title glyphs. Load the
         // original English sprites once into independent tables. Only the
         // two added buttons and their panels borrow these tables.
-        menuFontManager=video.language==UiLanguage::English && cpu.load<u32>(manager+0x28)?manager:0;
+        menuFontManager=cpu.load<u32>(manager+0x28)?manager:0;
         if(menuFontManager && !latinFonts) {
             const auto saved=cpu.load<FontTables>(manager+8);
             cpu.store(manager+0x10,std::array<u64,3>{0,0,allocate(0x30)});
@@ -794,22 +786,6 @@ u64 Android::accelerated(const string& name,Native& k) {
             cpu.store(manager+8,saved);
         }
         return result;
-    }
-    if(name=="native.memoryFace") {
-        ++k.calls;
-        // Only redirect the game's CJK outline face. Arabic and Thai have
-        // separate providers. FreeType retains the data until FT_Done_Face.
-        if(cpu.arg(2)==16421624 && !cpu.arg(3) && cpu.load<u32>(cpu.arg(1))==0x4f54544f && zh::enabled()) {
-            const auto variant=video.language==UiLanguage::Traditional?zh::Face::TC:zh::Face::SC;
-            const auto& face=zh::outline(variant);
-            const auto mapped=cpu.mapFile(face);
-            auto result=cpu.call(k.original,{cpu.arg(0),mapped,face.size(),0,cpu.arg(4)});
-            if(!result) cjk={cpu.arg(0),cpu.arg(4),mapped,variant==zh::Face::TC};
-            else cpu.unmapFile(mapped,face.size());
-            std::cout<<format("FONT CJK outline={} bytes={} result={}\n",zh::name(variant),face.size(),result);
-            return result;
-        }
-        return cpu.forward(k.original);
     }
     if(name=="native.homeRender" || name=="native.optionsRender") {
         ++k.calls;

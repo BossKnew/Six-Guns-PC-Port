@@ -1,24 +1,77 @@
-"""Generate ARM64 translation units for the Windows player."""
-import hashlib
+"""Shared inputs, validation and ARM64 translation for the Windows build."""
+from functools import cache
+from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import sys
+import tempfile
 from zipfile import ZipFile
 
-from aot_build import APK, IMAGE, ROOT, digest, write_if_changed
-from translate_arc import ARC
+ROOT = Path(__file__).resolve().parents[1]
+ARC = ROOT / "third_party/androidrecomp"
+IMAGE = "502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e"
 
 
-def generate(dest, shards):
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def write_if_changed(path, data):
+    if path.is_file() and path.read_bytes() == data:
+        return
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
+        f.write(data)
+    os.replace(f.name, path)
+
+
+def find_apk():
+    for path in (ROOT / "GameFiles").rglob("*.apk"):
+        if path.is_file() and path.stat().st_size == 27866311:
+            if digest(path) == "224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37":
+                return path
+    raise FileNotFoundError("Place the original Six-Guns 2.9.9a APK under GameFiles before building.")
+
+
+def read_image():
+    with ZipFile(find_apk()) as apk:
+        return apk.read("lib/arm64-v8a/libAndroid.so")
+
+
+def check_image(data):
+    """Check at each translation entry point, including direct calls with bytes."""
+    if sha256(data).hexdigest() != IMAGE:
+        raise ValueError("Unexpected ARM64 image")
+
+
+@cache
+def load_lifter():
     sys.path[:0] = [str(ARC), str(ROOT/"build/analysis-local")]
-    import lifter as arc
-    with ZipFile(APK) as apk:
-        data = apk.read("lib/arm64-v8a/libAndroid.so")
-    if hashlib.sha256(data).hexdigest()!=IMAGE:
-        raise ValueError("Wrong ARM64 image")
+    import lifter
+    return lifter
+
+
+def function_lifter(code):
+    """Use the same ELF symbols and sections for math and control flow."""
+    arc = load_lifter()
+    elf = arc.ELFFile(io.BytesIO(code))
+    symbols = {s["st_value"]: (s.name, s["st_size"])
+               for s in elf.get_section_by_name(".dynsym").iter_symbols()
+               if s["st_info"]["type"] == "STT_FUNC" and s["st_value"]}
+    worker = arc.Lifter()
+    worker.pc_notes = False
+    worker.image_sections = arc.data_sections(elf)
+    worker.plt_names = arc.plt_symbols(elf)
+    return worker, symbols
+
+
+def generate(dest, shards, data):
+    check_image(data)
+    arc = load_lifter()
     source = dest/"generated"
     key = dict(image=IMAGE, lifter=digest(ARC/"lifter.py"), capstone=arc.capstone.__version__,
                context=digest(ARC/"arm64_context.h"), shards=shards)

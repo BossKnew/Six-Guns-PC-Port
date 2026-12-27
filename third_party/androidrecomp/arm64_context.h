@@ -129,6 +129,19 @@ static inline uint32_t arc_sub32(Arm64Ctx* c, uint32_t a, uint32_t b) {
   return arc_add32(c, a, ~b, 1);
 }
 
+// SDIV returns zero for a zero divisor and wraps MIN / -1 to MIN.
+// Keep both cases away from x64 IDIV, which would raise an exception.
+static inline int32_t arc_sdiv32(int32_t a, int32_t b) {
+  if (!b) return 0;
+  if (b == -1 && a == INT32_MIN) return a;
+  return a / b;
+}
+static inline int64_t arc_sdiv64(int64_t a, int64_t b) {
+  if (!b) return 0;
+  if (b == -1 && a == INT64_MIN) return a;
+  return a / b;
+}
+
 // --- condition codes -------------------------------------------------------
 static inline int arc_cond(const Arm64Ctx* c, int cond) {
   switch (cond >> 1) {
@@ -237,11 +250,8 @@ static inline void arc_fcmp(Arm64Ctx* c, double a, double b) {
   }
 }
 
-// Minimum and maximum are two operations here, not one, and C only implements
-// the other one. ARM's `fmin`/`fmax` *propagate* NaN; its `fminnm`/`fmaxnm` are
-// the IEEE forms that ignore it, which is what C's `fmin`/`fmax` do. Using the
-// C function for the propagating form quietly returns a number where the
-// hardware returns NaN.
+// FMINNM/FMAXNM prefer a number over a quiet NaN. All four min/max
+// instructions propagate a signaling NaN, quieting it in the result.
 //
 // The zero case is the other half: min(+0, -0) is -0 and max(+0, -0) is +0, but
 // +0 == -0 compares equal, so a plain `a < b ? a : b` picks by argument order.
@@ -260,6 +270,18 @@ static inline double arc_quiet64(double v) {
   memcpy(&v, &b, 8);
   return v;
 }
+static inline int arc_snan32(float v) {
+  uint32_t b;
+  memcpy(&b, &v, sizeof(b));
+  b &= 0x7fffffffu;
+  return b > 0x7f800000u && b < 0x7fc00000u;
+}
+static inline int arc_snan64(double v) {
+  uint64_t b;
+  memcpy(&b, &v, sizeof(b));
+  b &= UINT64_C(0x7fffffffffffffff);
+  return b > UINT64_C(0x7ff0000000000000) && b < UINT64_C(0x7ff8000000000000);
+}
 // The default NaN is positive: sign clear, quiet bit set, payload zero.
 static inline float arc_dnan32(void) {
   uint32_t b = 0x7FC00000u;
@@ -275,27 +297,29 @@ static inline double arc_dnan64(void) {
 }
 
 #define ARC_MINMAX(suffix, type, quiet)                                    \
+  static inline type arc_nan_pair##suffix(type a, type b, int numeric) {   \
+    if (arc_snan##suffix(a)) return quiet(a);                              \
+    if (arc_snan##suffix(b)) return quiet(b);                              \
+    if (numeric) return b == b ? b : a;                                    \
+    return a != a ? a : b;                                                 \
+  }                                                                        \
   static inline type arc_fmin##suffix(type a, type b) {                    \
-    if (a != a) return quiet(a);                                           \
-    if (b != b) return quiet(b);                                           \
+    if (a != a || b != b) return arc_nan_pair##suffix(a, b, 0);            \
     if (a == b) return signbit(a) ? a : b;                                 \
     return a < b ? a : b;                                                  \
   }                                                                        \
   static inline type arc_fmax##suffix(type a, type b) {                    \
-    if (a != a) return quiet(a);                                           \
-    if (b != b) return quiet(b);                                           \
+    if (a != a || b != b) return arc_nan_pair##suffix(a, b, 0);            \
     if (a == b) return signbit(a) ? b : a;                                 \
     return a > b ? a : b;                                                  \
   }                                                                        \
   static inline type arc_fminnm##suffix(type a, type b) {                  \
-    if (a != a) return b;                                                  \
-    if (b != b) return a;                                                  \
+    if (a != a || b != b) return arc_nan_pair##suffix(a, b, 1);            \
     if (a == b) return signbit(a) ? a : b;                                 \
     return a < b ? a : b;                                                  \
   }                                                                        \
   static inline type arc_fmaxnm##suffix(type a, type b) {                  \
-    if (a != a) return b;                                                  \
-    if (b != b) return a;                                                  \
+    if (a != a || b != b) return arc_nan_pair##suffix(a, b, 1);            \
     if (a == b) return signbit(a) ? b : a;                                 \
     return a > b ? a : b;                                                  \
   }
@@ -313,11 +337,24 @@ ARC_MINMAX(64, double, arc_quiet64)
 // operation, which is the hottest path a game has. Correct first; if a profile
 // ever objects, the check can be hoisted into the operations that can actually
 // raise invalid.
-#define ARC_FP_OPS(suffix, type, quiet, dnan)                              \
+#define ARC_FP_OPS(suffix, type, quiet, dnan, fused)                       \
   static inline type arc_fop_fix##suffix(type r, type a, type b) {         \
     if (r == r) return r;                                                  \
-    if (a != a) return quiet(a);                                           \
-    if (b != b) return quiet(b);                                           \
+    if (a != a || b != b) return arc_nan_pair##suffix(a, b, 0);            \
+    return dnan();                                                         \
+  }                                                                        \
+  /* FPMulAdd checks the addend first within each class of NaNs. */         \
+  static inline type arc_fma##suffix(type a, type b, type acc) {           \
+    type r = fused(a, b, acc);                                             \
+    if (r == r) return r;                                                  \
+    if (arc_snan##suffix(acc)) return quiet(acc);                          \
+    if (arc_snan##suffix(a)) return quiet(a);                              \
+    if (arc_snan##suffix(b)) return quiet(b);                              \
+    /* Zero times infinity overrides even a quiet NaN addend. */           \
+    if ((a == 0 && isinf(b)) || (b == 0 && isinf(a))) return dnan();      \
+    if (acc != acc) return acc;                                            \
+    if (a != a) return a;                                                  \
+    if (b != b) return b;                                                  \
     return dnan();                                                         \
   }                                                                        \
   static inline type arc_fadd##suffix(type a, type b) {                    \
@@ -332,8 +369,8 @@ ARC_MINMAX(64, double, arc_quiet64)
   static inline type arc_fdiv##suffix(type a, type b) {                    \
     return arc_fop_fix##suffix(a / b, a, b);                               \
   }
-ARC_FP_OPS(32, float, arc_quiet32, arc_dnan32)
-ARC_FP_OPS(64, double, arc_quiet64, arc_dnan64)
+ARC_FP_OPS(32, float, arc_quiet32, arc_dnan32, fmaf)
+ARC_FP_OPS(64, double, arc_quiet64, arc_dnan64, fma)
 #undef ARC_FP_OPS
 
 // The square root of a negative is an invalid operation, and the architecture
@@ -400,14 +437,13 @@ uint32_t arc_store_exclusive(Arm64Ctx* c, uint64_t addr, uint64_t value,
 #define ARC_SHL(bits)                                                     \
   static inline uint##bits##_t arc_ushl##bits(uint##bits##_t v, int8_t s) { \
     if (s >= 0) return s >= bits ? 0 : (uint##bits##_t)(v << s);          \
-    s = (int8_t)-s;                                                       \
-    return s >= bits ? 0 : (uint##bits##_t)(v >> s);                      \
+    /* Negate after promotion so -128 becomes +128. */                    \
+    return -s >= bits ? 0 : (uint##bits##_t)(v >> -s);                    \
   }                                                                       \
   static inline uint##bits##_t arc_sshl##bits(uint##bits##_t v, int8_t s) { \
     if (s >= 0) return s >= bits ? 0 : (uint##bits##_t)(v << s);          \
-    s = (int8_t)-s;                                                       \
-    if (s >= bits) s = bits - 1;                                          \
-    return (uint##bits##_t)(((int##bits##_t)v) >> s);                     \
+    int right = -s >= bits ? bits - 1 : -s;                               \
+    return (uint##bits##_t)(((int##bits##_t)v) >> right);                 \
   }
 ARC_SHL(8)
 ARC_SHL(16)

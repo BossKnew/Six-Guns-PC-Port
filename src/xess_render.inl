@@ -142,7 +142,7 @@ bool Graphics::State::renderTemporal() {
     if(!upscale) {
         // FG also works at native resolution with either existing AA mode.
         // Give the proxy a copy of the filtered image before the UI draws.
-        displayPass(GraphicsMenu{},true);
+        displayPass();
         barrier(color.Get(),t.render,source);
         barrier(t.resolved.Get(),t.read,dest);
         commands->CopyResource(t.resolved.Get(),color.Get());

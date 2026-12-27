@@ -1,30 +1,30 @@
 <div align="center">
 
-<img src="docs/icon.png" alt="Six-Guns" width="120" height="120">
+<img src="../icon.png" alt="Six-Guns" width="120" height="120">
 
 # Six-Guns sur PC
 
 **Parcourez le Far West sous Windows au clavier et à la souris.**
 
-[![PC version](https://img.shields.io/badge/release-v1.0.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/latest)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
-[![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
-[English](README.md) | [Español](README_es.md) | **[Français](README_fr.md)** | [日本語](README_ja.md) | [简体中文](README_zh-Hans.md)
+[English](../../README.md) | [Español](README_es.md) | **[Français](README_fr.md)** | [日本語](README_ja.md) | [简体中文](README_zh-Hans.md)
 
-<img src="docs/startup.png" alt="Écran de chargement de Six-Guns" width="49%"> <img src="docs/ride.png" alt="Promenade à cheval" width="49%">
+<img src="../startup.png" alt="Écran de chargement de Six-Guns" width="49%"> <img src="../ride.png" alt="Promenade à cheval" width="49%">
 
 </div>
 
 > [!NOTE]
-> Merci à [@sp00nznet](https://github.com/sp00nznet) et aux contributeurs d’[AndroidRecomp](third_party/androidrecomp) pour le traducteur ARM64 et les fonctions d’exécution utilisés dans ce portage.
+> Merci à [@sp00nznet](https://github.com/sp00nznet) et aux contributeurs d’[AndroidRecomp](../../third_party/androidrecomp) pour le traducteur ARM64 et les fonctions d’exécution utilisés dans ce portage.
 
 ## ✨ Points forts
 
 - Jouez hors ligne avec la visée à la souris, des raccourcis clavier et une sauvegarde locale.
 - La **boutique hors ligne** propose toutes les fonctionnalités habituelles de la boutique en ligne. Obtenez gratuitement les 22 packs de ressources, activez ou renouvelez votre statut VIP et passez au rang supérieur.
 - Le rendu atteint **4K et 60 images/s**. Les cartes compatibles permettent d’activer la super-résolution Intel XeSS et la génération d’images 2×.
-- Le ZIP portable inclut les bibliothèques graphiques et la police Source Han Sans pour un affichage plus net du chinois. Aucun outil de développement à installer pour jouer.
+- Le ZIP portable inclut les bibliothèques graphiques. Aucun outil de développement à installer pour jouer.
 
 <a name="requirements"></a>
 
@@ -34,6 +34,8 @@
 - Votre propre copie autorisée de **Six-Guns 2.9.9a** pour Android. L’APK et les deux OBB sont indispensables et ne figurent pas dans le ZIP.
 
 ## 📦 Installation
+
+Pour le moment, seule la [compilation à partir des sources](#build) permet de jouer à la **v1.1.0**. Les étapes ci-dessous concernent les versions Windows déjà publiées.
 
 1. Téléchargez le ZIP Windows x64 depuis [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) et décompressez-le entièrement. Laissez les DLL à côté de `SixGuns-PC.exe`.
 2. Placez le fichier `.apk` d’origine dans `GameFiles`.
@@ -68,7 +70,7 @@ Lancez cette commande PowerShell depuis le dossier de l’EXE. Le code `0` confi
 
 ## 🌐 Langues
 
-Le jeu mémorise votre langue. Les menus d’affichage et de graphismes sur PC sont disponibles en anglais et en chinois simplifié et traditionnel. Ils apparaissent en anglais pour les autres langues. Les conseils pour le clavier et la souris existent en anglais et en chinois simplifié.
+Le jeu mémorise votre langue et utilise ses polices d’origine. Les menus **Display** et **Graphics** restent en anglais. Si vous choisissez l’anglais, le chinois simplifié ou le chinois traditionnel, les indications pour le clavier et la souris apparaissent en anglais. Les textes du scénario et des missions restent dans la langue choisie.
 
 ## 💾 Sauvegarde et réglages
 
@@ -91,13 +93,15 @@ Avant une mise à jour, fermez le jeu et copiez `offline.sav` (progression) et `
 
 ## 🖥️ Affichage et graphismes
 
-Cliquez sur la roue dentée du menu principal, puis choisissez **Display** ou **Graphics**. Cliquez sur **Apply** ou appuyez sur Entrée pour enregistrer. Échap annule les modifications en attente.
+Cliquez sur la roue dentée du menu principal, puis choisissez **Display** ou **Graphics**. **Restore Defaults** réinitialise uniquement la page en cours. Cliquez sur **Apply** ou appuyez sur Entrée pour enregistrer. Échap annule les modifications en attente.
 
 Par défaut, le jeu est **en fenêtre, en 1440p à 60 images/s avec synchronisation verticale**. La simulation tourne à 25 Hz. À 60 images/s, le jeu interpole les mouvements dans les scènes compatibles et permet la génération d’images. Désactivez la super-résolution pour choisir FXAA ou SMAA. Le filtrage anisotrope va jusqu’à 16×.
 
+<a name="build"></a>
+
 ## 🛠️ Compilation
 
-Installez PowerShell 7, Visual Studio avec MSVC x64, le SDK Windows avec `fxc.exe`, CMake 3.26 ou plus récent, Ninja et Python 3.12. Extrayez [XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) dans `sdk/XeSS-SDK-3.0.2`. Placez les trois fichiers dans `GameFiles` à la racine du dépôt.
+Installez PowerShell 7, Visual Studio avec MSVC x64 et les outils CMake C++ pour Windows, le SDK Windows avec `fxc.exe`, CMake 3.26 ou plus récent, Ninja et Python 3.12. Extrayez [XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) dans `sdk/XeSS-SDK-3.0.2`. Placez les trois fichiers dans `GameFiles` à la racine du dépôt.
 
 ```powershell
 python -m pip install -r tools/requirements-aot.txt
@@ -105,12 +109,16 @@ python -m pip install -r tools/requirements-aot.txt
 .\SixGuns-PC.exe
 ```
 
-Le script télécharge et vérifie zlib, puis traduit localement la bibliothèque ARM64 de votre APK. La première compilation prend plusieurs minutes. Utilisez `-XeSS` ou `-PythonExe` pour préciser les chemins. La police facultative est fournie séparément des sources.
+Le script télécharge et vérifie zlib, puis traduit localement la bibliothèque ARM64 de votre APK. La première compilation prend plusieurs minutes. Utilisez `-XeSS` ou `-PythonExe` pour préciser les chemins.
+
+Pour lancer les [tests du traducteur](../../tests) sans les fichiers du jeu, ouvrez Developer PowerShell pour x64 à la racine du dépôt et exécutez `python -m unittest discover -s tests`.
 
 ## 🧩 Compatibilité
+
+La version 1.1.0 corrige les bordures incomplètes des boîtes de dialogue et aligne les boutons en bas des pages de réglages. Le traducteur ARM64 traite les cas limites des opérations arithmétiques avec plus de précision et vérifie davantage de cibles de branchement.
 
 Seule la version 2.9.9a est prise en charge. La boutique modifie uniquement la sauvegarde locale. Les services en ligne sont indisponibles. Certaines missions et cartes graphiques restent à tester.
 
 ## ⚖️ Licence
 
-La licence [MIT](LICENSE) couvre uniquement le code original de la couche de compatibilité. Elle ne confère aucun droit sur le jeu, son code original ou traduit, les illustrations, les noms ou les polices. Voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ce portage non officiel est indépendant de Gameloft.
+La licence [MIT](../../LICENSE) couvre uniquement le code original de la couche de compatibilité. Elle ne confère aucun droit sur le jeu, son code original ou traduit, les illustrations, les noms ou les polices. Voir [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Ce portage non officiel est indépendant de Gameloft.

@@ -1,7 +1,6 @@
 #include "android.hpp"
 #include <charconv>
 #include <cmath>
-#include <windows.h>
 
 namespace sg {
 namespace {
@@ -39,20 +38,22 @@ struct Page {
     }
     // Draw another instance using the native button's normal/pressed sprites.
     // Do not leave a synthetic press or a replacement label in the game.
-    void button(int index,int dx,int dy,bool down,u64 label=0) {
+    void button(int index,int dx,int dy,bool down,u64 label) {
         const auto b=(*this)[index],text=(*this)[index==72?74:100];
         const auto style=cpu.load<u32>(b+0x94);
         const auto ptr=cpu.load<u64>(text+0x58);
         const auto visible=cpu.load<u8>(text+0x29);
-        const auto left=cpu.load<float>(text+0x3c);
-        if(label && index==72) cpu.store<float>(text+0x3c,left-4);
+        const auto position=cpu.load<std::array<float,2>>(text+0x3c);
+        // The Shop label sits one UI unit below Info. Compensate only
+        // for the borrowed Apply button, including its green sprite offset.
+        if(index==72)
+            cpu.store(text+0x3c,std::array{position[0]-3.f,position[1]-1.f});
         cpu.store<u32>(b+0x94,cpu.load<u32>(b+(down?0x8c:0x88)));
-        if(label) cpu.store(text+0x58,label);
-        else cpu.store<u8>(text+0x29,0);
+        cpu.store(text+0x58,label);
         cpu.call(0x30b5a9a4,{(*this)[index-2],u32(dx),u32(dy)});
         cpu.store(text+0x58,ptr);
         cpu.store(text+0x29,visible);
-        cpu.store(text+0x3c,left);
+        cpu.store(text+0x3c,position);
         cpu.store(b+0x94,style);
     }
     void title(u64 label,u32 x,u32 y) {
@@ -180,17 +181,12 @@ u64 Android::drawDesktopMenu(u64 original,u64 menu,u32 x,u32 y) {
     constexpr int greenOffset=3;
     using Item=GraphicsMenu::Item;
     const auto down=video.pressed.item;
-    // LayerText uses UTF-8 guest pointers. These labels have a finite set
-    // of translations and values, so reuse each one across menu frames.
-    auto label=[&](std::wstring_view text) {
+    // Keep guest pointers stable across frames. The PC labels are ASCII.
+    auto label=[&](string_view text) {
         if(auto it=menuLabels.find(text);it!=menuLabels.end()) return it->second;
-        char bytes[128];
-        const int n=WideCharToMultiByte(CP_UTF8,0,text.data(),int(text.size()),bytes,sizeof(bytes),nullptr,nullptr);
-        require(n>0,"menu label encoding");
-        return menuLabels.emplace(text,copyString(string_view(bytes,n))).first->second;
+        return menuLabels.emplace(text,copyString(text)).first->second;
     };
-    auto display=label(video.displayTitle(video.language)),graphics=label(video.graphicsTitle(video.language));
-    const bool english=video.language==UiLanguage::English;
+    const auto display=label(video.displayTitle),graphics=label(video.graphicsTitle);
     const bool options=!video.open() || ui().dialog;
     u64 result=0;
     if(options) {
@@ -210,9 +206,12 @@ u64 Android::drawDesktopMenu(u64 original,u64 menu,u32 x,u32 y) {
         fonts.saved=cpu.load<FontTables>(fonts.manager+8);
         cpu.store(fonts.manager+8,*latinFonts);
     }
+    // Gold uses the right (Info) column as its origin. Green uses the
+    // left (Shop) column. Use the same rounded anchors on all three pages.
+    const int span=units(video.menuRight)-units(video.menuLeft);
+    const int left=int(x)-span,bottom=int(y)+units(video.menuBottom-video.menuTop);
     if(options) {
-        const int bottom=int(y)+units(video.menuBottom-video.menuTop);
-        page.button(99,int(x)+units(video.menuLeft-video.menuRight),bottom,down==Item::OpenDisplay,display);
+        page.button(99,left,bottom,down==Item::OpenDisplay,display);
         page.button(99,int(x),bottom,down==Item::OpenGraphics,graphics);
         return result;
     }
@@ -221,34 +220,28 @@ u64 Android::drawDesktopMenu(u64 original,u64 menu,u32 x,u32 y) {
     // selectors and footer sprites. Suppress the audio/aim page for this draw.
     cpu.call(0x30b5a9a4,{page[0],x,y});
     cpu.call(0x30b5a9a4,{page[85],x,y});
-    if(english) page.title(video.panel==GraphicsMenu::Panel::Display?display:graphics,x,y);
+    page.title(video.panel==GraphicsMenu::Panel::Display?display:graphics,x,y);
     const auto& d=video.draft;
     for(const auto& row:video.rows()) {
         const auto item=row.item;
         int cy=row.y,cx=video.controlX;
-        if(english) {
-            page.rowText(label(row.caption(video.language)),units(1040-780),units(cy),units(780),true,video.disabled(item));
-            if(!video.toggle(item)) {
-                const bool compact=item==Item::Limit && d.fps==25;
-                const int width=compact?560:video.valueWidth;
-                page.rowText(label(video.value(item)),units(cx-width/2),units(cy),units(width),
-                             false,video.disabled(item),compact);
-            }
-        }
+        const bool disabled=video.disabled(item);
+        page.rowText(label(row.caption),units(1040-780),units(cy),units(780),true,disabled);
         if(video.toggle(item)) {
-            bool on=item==Item::Vsync?d.vsync:d.fullscreen;
+            const bool on=item==Item::Vsync?d.vsync:d.fullscreen;
             page.toggle(units(cx-1144),units(cy-286),on!=(down==item));
         } else {
-            const int pressed=!video.disabled(item) && down==item?video.pressed.direction:0;
-            page.graphic(68,units(video.leftX-905)+(pressed<0?1:0),units(cy-850),video.disabled(item));
-            page.graphic(69,units(video.rightX-2262)-(pressed>0?1:0),units(cy-850),video.disabled(item));
+            const bool compact=item==Item::Limit && d.fps==25;
+            const int width=compact?560:video.valueWidth;
+            page.rowText(label(video.value(item)),units(cx-width/2),units(cy),units(width),
+                         false,disabled,compact);
+            const int pressed=!disabled && down==item?video.pressed.direction:0;
+            page.graphic(68,units(video.leftX-905)+(pressed<0?1:0),units(cy-850),disabled);
+            page.graphic(69,units(video.rightX-2262)-(pressed>0?1:0),units(cy-850),disabled);
         }
     }
-    page.button(99,units(video.resetX-video.menuRight),units(video.footerY-video.menuTop),down==Item::Defaults,
-                english?label(video.defaults(video.language)):0);
-    page.button(72,units(video.applyX-video.menuLeft+2)+greenOffset,units(video.footerY-video.menuTop),down==Item::Apply,
-                english?label(video.apply(video.language)):0);
-    video.drawn=true;
+    page.button(99,left,bottom,down==Item::Defaults,label(video.defaults));
+    page.button(72,int(x)+span+greenOffset,bottom,down==Item::Apply,label(video.apply));
     return 0;
 }
 #include "store.inl"

@@ -1,5 +1,4 @@
 #pragma once
-#include <future>
 #include "base.hpp"
 #include "display.hpp"
 
@@ -20,9 +19,8 @@ public:
     Graphics(u32 width,u32 height);
     ~Graphics();
     void configure(const DisplaySettings&,u64 scene,GraphicsMenu* menu=nullptr);
-    void finishDisplay(const GraphicsMenu&);
+    void finishDisplay();
     void prepareMaterials(Bytes main,bool wait=false);
-    void prepareFonts(const Cpu& cpu,bool traditional);
     string query(u32 token) const;
     u32 integer(u32 token) const;
     void resourceCommand(Cpu& cpu,string_view name);

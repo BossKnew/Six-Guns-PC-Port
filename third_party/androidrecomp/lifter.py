@@ -486,6 +486,9 @@ class Lifter:
             value = imm.imm
             if imm.shift.type == a64.ARM64_SFT_LSL and imm.shift.value:
                 value <<= imm.shift.value
+            elif imm.shift.type == a64.ARM64_SFT_MSL:
+                # MSL fills vacated bits with ones before MVNI inversion.
+                value = ((value + 1) << imm.shift.value) - 1
             if value == 0 and m == "movi":
                 return [f"arc_v_clear(c, {self.vreg_index(ops[0])});"]
             info = self.vas_of(ops[0])
@@ -624,10 +627,9 @@ class Lifter:
             n = self.fp_read(ops[1])
             if m in ("fmul", "fmulx"):
                 return [self.fp_write(ops[0], f"arc_fmul{w}({n}, {lane})")]
-            f = "f" if w == "32" else ""
             sign = "-" if m == "fmls" else ""
             return [self.fp_write(
-                ops[0], f"fma{f}({sign}{n}, {lane}, {self.fp_read(ops[0])})")]
+                ops[0], f"arc_fma{w}({sign}{n}, {lane}, {self.fp_read(ops[0])})")]
 
         # Horizontal reductions collapse the whole vector into one value, so
         # the destination is a scalar register and carries no arrangement of
@@ -683,7 +685,8 @@ class Lifter:
             signed = m.startswith("s")
             base = slanes - lanes if m.endswith("2") else 0
             src_view = self.signed_view(sbits) if signed else sview
-            cast = f"int{bits}_t" if signed else f"uint{bits}_t"
+            # Sign-extend via the signed source view, then shift unsigned.
+            cast = f"uint{bits}_t"
             n = ops[2].imm
             return self.vec_result(ops[0], [
                 f"  _t.{view}[{i}] = (uint{bits}_t)(({cast})"
@@ -819,14 +822,16 @@ class Lifter:
         if m in ("scvtf", "ucvtf") and fview:
             cast = ("int" if m == "scvtf" else "uint") + str(bits) + "_t"
             ctype = "float" if bits == 32 else "double"
+            scale = f" / {1 << ops[2].imm}.0" if len(ops) > 2 else ""
             return self.vec_result(ops[0], [
                 f"  _t.{fview}[{i}] = ({ctype})({cast})"
-                f"{self.vec_source(ops[1], i, view)};" for i in range(lanes)])
+                f"{self.vec_source(ops[1], i, view)}{scale};" for i in range(lanes)])
         if m in ("fcvtzs", "fcvtzu") and fview:
+            scale = f" * {1 << ops[2].imm}.0" if len(ops) > 2 else ""
             fn = f"arc_f2i{bits}" if m == "fcvtzs" else f"arc_f2u{bits}"
             return self.vec_result(ops[0], [
                 f"  _t.{view}[{i}] = {fn}((double)"
-                f"{self.vec_source(ops[1], i, fview)});" for i in range(lanes)])
+                f"{self.vec_source(ops[1], i, fview)}{scale});" for i in range(lanes)])
 
         # A comparison writes all-ones or zero into the lane, not 0 or 1.
         # The `lt`/`le` spellings exist only against zero -- there is no
@@ -857,10 +862,9 @@ class Lifter:
         # Multiply-accumulate. Genuinely fused: a separate multiply and add
         # would round twice, and the difference accumulates.
         if m in ("fmla", "fmls") and fview and len(ops) == 3:
-            f = "f" if bits == 32 else ""
             neg = "-" if m == "fmls" else ""
             return self.vec_result_keep(ops[0], [
-                f"  _t.{fview}[{i}] = fma{f}({neg}"
+                f"  _t.{fview}[{i}] = arc_fma{bits}({neg}"
                 f"{self.vec_source(ops[1], i, fview)},"
                 f" {self.vec_source(ops[2], i, fview)}, _t.{fview}[{i}]);"
                 for i in range(lanes)], clear_top=lanes * bits == 64)
@@ -1318,22 +1322,10 @@ class Lifter:
                 f"({self.vec_elem(ops[1], 2 * i + 1, src_view)}));"
                 for i in range(lanes)], clear_top=lanes * bits == 64)
 
-        # ARM's min and max propagate a NaN; the helpers already spell that
-        # out, and it is the difference between these and the `nm` pair below.
-        if m in ("fmin", "fmax") and fview and len(ops) == 3:
+        # Share NaN and signed-zero selection with the scalar instructions.
+        if m in ("fmin", "fmax", "fminnm", "fmaxnm") and fview and len(ops) == 3:
             return self.vec_result(ops[0], [
                 f"  _t.{fview}[{i}] = arc_{m}{bits}("
-                f"{self.vec_source(ops[1], i, fview)},"
-                f" {self.vec_source(ops[2], i, fview)});"
-                for i in range(lanes)])
-
-        # The NaN-quiet min and max. These are the ones C's fmin and fmax
-        # already are -- it is ARM's plain fmin/fmax that propagate instead.
-        if m in ("fminnm", "fmaxnm") and fview and len(ops) == 3:
-            f = "f" if bits == 32 else ""
-            fn = "fmin" if m == "fminnm" else "fmax"
-            return self.vec_result(ops[0], [
-                f"  _t.{fview}[{i}] = {fn}{f}("
                 f"{self.vec_source(ops[1], i, fview)},"
                 f" {self.vec_source(ops[2], i, fview)});"
                 for i in range(lanes)])
@@ -1527,9 +1519,11 @@ class Lifter:
         if m in ("sdiv", "udiv"):
             d = ops[0]
             is64 = self.dest_is64(d)
-            cast = ("int64_t" if is64 else "int32_t") if m == "sdiv" else (
-                "uint64_t" if is64 else "uint32_t")
             a, b = self.read(ops[1]), self.read(ops[2])
+            if m == "sdiv":
+                bits = 64 if is64 else 32
+                return [self.write(d, f"arc_sdiv{bits}((int{bits}_t){a}, (int{bits}_t){b})")]
+            cast = "uint64_t" if is64 else "uint32_t"
             # ARM defines division by zero as producing zero, not a trap.
             return [self.write(d, f"(({cast})({b}) == 0 ? 0 : "
                                   f"(({cast})({a}) / ({cast})({b})))")]
@@ -1737,36 +1731,30 @@ class Lifter:
                                   f"(ARC_COND(c, {cond}) ? {self.fp_read(ops[1])}"
                                   f" : {self.fp_read(ops[2])})")]
         if m in ("fmadd", "fmsub", "fnmadd", "fnmsub"):
-            # These are *fused*: one rounding, not two. Writing them as a * b + c
-            # rounds twice and disagrees with the hardware in the last bit, which
-            # the oracle notices even though a reading of the code would not.
-            f = "f" if self.fp_kind(ops[0]) == "s" else ""
-            a, b, acc = (self.fp_read(ops[1]), self.fp_read(ops[2]),
-                         self.fp_read(ops[3]))
-            expr = {
-                "fmadd": f"fma{f}({a}, {b}, {acc})",
-                "fmsub": f"fma{f}(-({a}), {b}, {acc})",
-                "fnmadd": f"(-fma{f}({a}, {b}, {acc}))",
-                "fnmsub": f"fma{f}({a}, {b}, -({acc}))",
-            }[m]
-            return [self.fp_write(ops[0], expr)]
+            # Negate inputs before the single rounding. Negating a rounded
+            # FMADD gives the wrong sign on exact cancellation and on NaNs.
+            bits = 32 if self.fp_kind(ops[0]) == "s" else 64
+            a, b, acc = map(self.fp_read, ops[1:4])
+            if m in ("fmsub", "fnmadd"):
+                a = f"-({a})"
+            if m in ("fnmadd", "fnmsub"):
+                acc = f"-({acc})"
+            return [self.fp_write(ops[0], f"arc_fma{bits}({a}, {b}, {acc})")]
 
         if m in ("scvtf", "ucvtf"):
+            # Fixed-point forms may read either a general or an FP register.
             if self.fp_of(ops[1]) is not None:
-                # Source is an FP register holding an integer bit pattern.
-                sidx, skind = self.fp_of(ops[1])
-                bits = 32 if skind == "s" else 64
-                cast = ("int" if m == "scvtf" else "uint") + str(bits) + "_t"
-                raw = f"ARC_SU_R(c, {sidx})" if skind == "s" else f"ARC_DU_R(c, {sidx})"
-                return [self.fp_write(ops[0], f"(({cast})({raw}))")]
-            idx, is64, _ = reg_of(self.md, ops[1].reg)
-            signed = m == "scvtf"
-            cast = (("int64_t" if is64 else "int32_t") if signed
-                    else ("uint64_t" if is64 else "uint32_t"))
-            val = f"ARC_X_R(c, {idx})" if is64 else f"ARC_W_R(c, {idx})"
-            expr = f"(({cast})({val}))"
-            if len(ops) > 2:  # fixed-point form: the result is scaled down
-                expr = f"({expr} / (double)(UINT64_C(1) << {ops[2].imm}))"
+                bits = 32 if self.fp_kind(ops[1]) == "s" else 64
+                raw = self.fp_bits_read(ops[1])
+            else:
+                bits = 64 if self.dest_is64(ops[1]) else 32
+                raw = self.read(ops[1])
+            cast = ("int" if m == "scvtf" else "uint") + str(bits) + "_t"
+            expr = f"(({cast})({raw}))"
+            if len(ops) > 2:
+                # Use a floating constant so 64 fractional bits are valid.
+                precision = "float" if self.fp_kind(ops[0]) == "s" else "double"
+                expr = f"(({precision}){expr} / {1 << ops[2].imm}.0)"
             return [self.fp_write(ops[0], expr)]
 
         cvt_round = {"fcvtzs": ("", True), "fcvtzu": ("", False),
@@ -1776,25 +1764,18 @@ class Lifter:
                      "fcvtns": ("nearbyint", True), "fcvtnu": ("nearbyint", False)}
         if m in cvt_round:
             rounder, signed = cvt_round[m]
-            if self.fp_of(ops[0]) is not None:
-                # Destination is an FP register receiving an integer.
-                didx, dkind = self.fp_of(ops[0])
-                bits = 32 if dkind == "s" else 64
-                expr = self.fp_read(ops[1])
-                if rounder:
-                    expr = f"{rounder}((double)({expr}))"
-                fn = (f"arc_f2i{bits}" if signed else f"arc_f2u{bits}")
-                setter = "arc_su_w" if dkind == "s" else "arc_du_w"
-                return [f"{setter}(c, {didx}, {fn}((double)({expr})));"]
-            idx, is64, _ = reg_of(self.md, ops[0].reg)
-            expr = self.fp_read(ops[1])
+            dest = self.fp_of(ops[0])
+            is64 = dest[1] == "d" if dest else self.dest_is64(ops[0])
+            expr = f"(double)({self.fp_read(ops[1])})"
             if len(ops) > 2:
-                expr = f"({expr} * (double)(UINT64_C(1) << {ops[2].imm}))"
+                expr = f"({expr} * {1 << ops[2].imm}.0)"
             if rounder:
-                expr = f"{rounder}((double)({expr}))"
-            fn = (("arc_f2i64" if is64 else "arc_f2i32") if signed
-                  else ("arc_f2u64" if is64 else "arc_f2u32"))
-            return [self.write(ops[0], f"{fn}((double)({expr}))")]
+                expr = f"{rounder}({expr})"
+            fn = ("arc_f2i" if signed else "arc_f2u") + ("64" if is64 else "32")
+            value = f"{fn}({expr})"
+            if dest:
+                return [self.fp_bits_write(ops[0], value)]
+            return [self.write(ops[0], value)]
 
         if m == "fmov":
             d, src = ops[0], ops[1]
@@ -1909,7 +1890,8 @@ class Lifter:
             b = f"(({wide})({narrow})({self.read(ops[2])}))"
             prod = f"({a} * {b})"
             if acc_op:
-                prod = f"((({wide})({self.read(ops[3])})) {acc_op} {prod})"
+                # The signed 32x32 product fits, but the accumulation wraps.
+                prod = f"({self.read(ops[3])} {acc_op} (uint64_t){prod})"
             return [self.write(ops[0], prod)]
         if m in ("smulh", "umulh"):
             fn = "arc_smulh" if m == "smulh" else "arc_umulh"

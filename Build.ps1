@@ -5,8 +5,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'tools\toolchain.ps1')
-$PythonExe = Resolve-SixGunsPython $PythonExe
+if (-not $PythonExe) { $PythonExe = 'python.exe' }
+$PythonExe = (Get-Command -Name $PythonExe -CommandType Application -ErrorAction Stop).Source
 $root = $PSScriptRoot
 if (-not (Test-Path -LiteralPath (Join-Path $XeSS 'inc\xess\xess_d3d12.h'))) {
     throw 'Extract XeSS SDK 3.0.2 under sdk or use -XeSS to specify its directory.'
@@ -18,8 +18,14 @@ $archive = Join-Path $packages 'zlib-1.4.tar.gz'
 if (-not (Test-Path -LiteralPath $archive)) {
     Invoke-WebRequest -Uri 'https://zlib.net/zlib-1.4.tar.gz' -OutFile $archive
 }
-$bin = Initialize-SixGunsToolchain
-$cmake = Join-Path $bin 'cmake.exe'
+
+$vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+$vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+if (-not $vs) { throw 'No Visual Studio C++ x64 toolchain' }
+Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64 -no_logo' | Out-Host
+$env:VSLANG = '1033'
+$cmake = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
 & $cmake -S $root -B $build -G Ninja '-DCMAKE_BUILD_TYPE=Release' "-DSG_AOT_PYTHON:FILEPATH=$PythonExe" "-DSG_XESS_SDK:PATH=$XeSS"
 if ($LASTEXITCODE) { throw 'CMake configuration failed' }
 & $cmake --build $build --parallel 6

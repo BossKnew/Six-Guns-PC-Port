@@ -44,36 +44,31 @@ bool DisplaySettings::writeFile(const std::filesystem::path& file) const {
     return out.good() && MoveFileExW(tmp.c_str(),file.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
 }
 
-std::wstring GraphicsMenu::value(Item item) const {
-    const auto inactive=off(language);
-    if(disabled(item)) return std::wstring(item==Item::AA?L"XeSS":inactive);
-    // The original Latin sprite font has a lowercase x but no multiply sign.
-    const auto times=language==UiLanguage::English?L'x':L'×';
+string GraphicsMenu::value(Item item) const {
+    if(disabled(item)) return item==Item::AA?"XeSS":"Off";
+    // The original Latin sprites include a lowercase x.
     switch(item) {
-    case Item::Resolution:return format(L"{}{}{}",draft.width(),times,draft.height);
-    case Item::Limit:return std::wstring(draft.fps==25?originalFps(language):L"60 FPS");
-    case Item::SR:return std::wstring(qualities[draft.xess](language));
-    case Item::FG:if(draft.xessFg) return format(L"2{}",times);break;
+    case Item::Resolution:return format("{}x{}",draft.width(),draft.height);
+    case Item::Limit:return draft.fps==25?"25 FPS (Original)":"60 FPS";
+    case Item::SR:return string(qualities[draft.xess]);
+    case Item::FG:if(draft.xessFg) return "2x";break;
     case Item::AA:
-        if(draft.aa==AntiAliasing::SMAA) return L"SMAA";
-        if(draft.aa==AntiAliasing::FXAA) return L"FXAA";
+        if(draft.aa==AntiAliasing::SMAA) return "SMAA";
+        if(draft.aa==AntiAliasing::FXAA) return "FXAA";
         break;
-    case Item::Filter:if(draft.anisotropy>1) return format(L"{}{}",draft.anisotropy,times);break;
+    case Item::Filter:if(draft.anisotropy>1) return format("{}x",draft.anisotropy);break;
     default:return {}; // The original switches have their own I/O symbols.
     }
-    return std::wstring(inactive);
+    return "Off";
 }
 
 GraphicsMenu::Hit GraphicsMenu::hit(int x,int y) const {
     auto inside=[&](int cx,int cy,int w,int h){return std::abs(x-cx)<=w/2 && std::abs(y-cy)<=h/2;};
-    if(!open()) {
-        if(inside(menuLeft,menuBottom,520,132)) return {Item::OpenDisplay};
-        if(inside(menuRight,menuBottom,520,132)) return {Item::OpenGraphics};
-        return {};
-    }
+    // Options and both video panels share the same two footer targets.
+    if(inside(menuLeft,menuBottom,520,132)) return {open()?Item::Defaults:Item::OpenDisplay};
+    if(inside(menuRight,menuBottom,520,132)) return {open()?Item::Apply:Item::OpenGraphics};
+    if(!open()) return {};
     if(inside(2246,116,184,184)) return {Item::Back};
-    if(inside(resetX,footerY,520,132)) return {Item::Defaults};
-    if(inside(applyX,footerY,520,132)) return {Item::Apply};
     for(const auto& row:rows()) {
         if(disabled(row.item)) continue;
         if(toggle(row.item)) {

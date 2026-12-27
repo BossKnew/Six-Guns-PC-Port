@@ -14,7 +14,9 @@ extern "C" {
 typedef struct SgState {
     Arm64Ctx cpu;
     uint8_t *memory;
-    uint64_t tp, fpcr, exclusive, observed;
+    uint64_t tp;
+    uint32_t fpcr, fpsr;
+    uint64_t exclusive, observed;
     int32_t width, fuel;
     void *owner;
 } SgState;

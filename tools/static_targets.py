@@ -7,26 +7,41 @@ from pathlib import Path
 import re
 import struct
 import sys
-from zipfile import ZipFile
 
-from aot_build import APK, IMAGE, ROOT, write_if_changed
-from static_image import DEST, END, FIRST, FUNCTION, SOURCES, hooks, lower, registrations
-from translate_arc import LEAVES
+from arc_image import check_image, load_lifter, read_image, write_if_changed
+from static_image import (DEST, END, FIRST, FUNCTION, LITERAL, PART_COUNT,
+                          SOURCES, hooks, lower, registrations)
+from translate_arc import LOCAL_LEAVES
+
+
+def branch_target(pc, word):
+    """Decode the signed PC-relative displacement, in instruction words."""
+    if word & 0x7c000000 == 0x14000000:  # B, BL
+        imm, sign = word & 0x3ffffff, 1 << 25
+    elif word & 0xff000010 == 0x54000000 or word & 0x7e000000 == 0x34000000:
+        imm, sign = (word >> 5) & 0x7ffff, 1 << 18  # B.cond, CBZ, CBNZ
+    elif word & 0x7e000000 == 0x36000000:
+        imm, sign = (word >> 5) & 0x3fff, 1 << 13  # TBZ, TBNZ
+    else:
+        return None
+    return pc + ((imm ^ sign) - sign) * 4
 
 
 def required(image):
-    sys.path.insert(0, str(ROOT / "build/analysis-local"))
-    from elftools.elf.elffile import ELFFile
-    elf = ELFFile(io.BytesIO(image))
+    check_image(image)
+    elf = load_lifter().ELFFile(io.BytesIO(image))
     addrs = {s["st_value"] for s in elf.get_section_by_name(".dynsym").iter_symbols()
              if s["st_info"]["type"] == "STT_FUNC"}
     for r in elf.get_section_by_name(".rela.dyn").iter_relocations():
         if r["r_info_type"] == 1027:
             addrs.add(r["r_addend"])
     for pc in range(FIRST, END, 4):
+        if LITERAL[0] <= pc < LITERAL[1]:
+            continue
         w = struct.unpack_from("<I", image, pc)[0]
-        if w & 0x7c000000 == 0x14000000:  # B or BL
-            addrs.add(pc + ((w & 0x3ffffff) ^ 0x2000000)*4 - 0x8000000)
+        target = branch_target(pc, w)
+        if target is not None:
+            addrs.add(target)
         if w & 0xfc000000 == 0x94000000 or w & 0xfffffc1f == 0xd63f0000:
             addrs.add(pc+4)
         if w & 0x9f000000 == 0x10000000:  # ADR
@@ -44,16 +59,12 @@ def required(image):
 
 
 def emit(output, leaves):
-    with ZipFile(APK) as apk:
-        image = apk.read("lib/arm64-v8a/libAndroid.so")
-    if sha256(image).hexdigest() != IMAGE:
-        raise ValueError("Unexpected game image")
-    needed = required(image)
+    needed = required(read_image())
     total = len(needed)
     units = []
     fingerprint = sha256()
     registered = 0
-    for i in range(97):
+    for i in range(PART_COUNT):
         unit = DEST / f"static_{i:03d}.c"
         for slot,fn in registrations(unit.read_bytes()):
             needed.discard(FIRST+4*slot)
@@ -65,7 +76,7 @@ def emit(output, leaves):
     code, rows = ['#include "static_abi.h"'], []
     # The Android fast paths pass private local arrays to these audited leaf
     # functions. Keep their pointer ABI separate from the game address space.
-    local = {p for p,*_ in LEAVES} | {0x9ff6dc,0xa5ac98,0x9f913c,0xd02a40}
+    local = set(LOCAL_LEAVES)
     isolated = ['#include "arm64_context.h"']
     # Constructors and vtables may name internal entries. Compile a copy of
     # the enclosing function with these additional resume labels. This retains

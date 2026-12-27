@@ -1,14 +1,12 @@
 #include "graphics.hpp"
 #include "performance.hpp"
 #include "archive.hpp"
-#include "typeface.hpp"
 #include "cpu.hpp"
 #include <windows.h>
 #include <wrl/client.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <bit>
-#include <fstream>
 #include <atomic>
 #include <condition_variable>
 #include <deque>
@@ -21,7 +19,6 @@
 #include <set>
 #include <limits>
 #include <utility>
-#include <wincodec.h>
 #include <zlib.h>
 #include <xess/xess_d3d12.h>
 #include <xell/xell_d3d12.h>
@@ -44,7 +41,6 @@ static void checked(HRESULT hr,string_view operation) {
 #include "xess_targets.inl"
 
 struct Graphics::State {
-    Bytes mainArchive;
     ComPtr<IDXGIFactory6> factory;
     ComPtr<ID3D12Device> device;
     ComPtr<ID3D12CommandQueue> queue;
@@ -64,9 +60,6 @@ struct Graphics::State {
         ComPtr<ID3D12Resource> timing;
         bool timed=false;
         std::vector<ComPtr<IUnknown>> keep;
-        // Font copy sources are needed only until this list's fence, never
-        // by pose replays. Large heap releases can otherwise block begin().
-        std::vector<ComPtr<ID3D12Resource>> fontRetire;
         u64 pending=0,cursor=0,extra=0;
         u32 entries=0,ops=0;
     };
@@ -102,7 +95,7 @@ struct Graphics::State {
     bool filterDone=false,geometry=false;
     bool spatialAA() const {return !xe.sr && settings.aa!=AntiAliasing::Off;}
     u64 aaScenes=0,aaUi=0;
-    void displayPass(const GraphicsMenu& menu,bool filter);
+    void displayPass();
     ComPtr<IDXGISwapChain3> swapChain;
     std::array<ComPtr<ID3D12Resource>,2> back;
     DisplaySettings settings;
@@ -201,8 +194,6 @@ struct Graphics::State {
     u64 bufferBytes=0;
     struct Texture {
         bool opaque=false;
-        bool mask=false;
-        u8 fontSlot=0; // one-based index, independent of texture name reuse
         u32 target=0,minFilter=0x2702,magFilter=0x2601,wrapS=0x2901,wrapT=0x2901;
         ComPtr<ID3D12Resource> storage;
         u64 size=0;
@@ -213,45 +204,6 @@ struct Graphics::State {
     };
     std::map<u32,Texture> textures;
     Texture default2D;
-    Texture labels;
-    // Independent of GLES texture names, which come and go with each panel.
-    // Only one atlas per size/face is live. A resize builds the replacement
-    // on a worker while existing draws keep sampling the previous page.
-    struct FontImage {
-        Buffer pixels;
-        ComPtr<ID3D12Resource> image,staging;
-        u64 bytes=0;
-        double buildMs=0;
-        void stage(ID3D12Device*,const D3D12_RESOURCE_DESC&);
-    };
-    struct FontPage {
-        std::future<FontImage> pending;
-        Buffer codes,pixels;
-        ComPtr<ID3D12Resource> resident;
-        u64 bytes=0;
-        int scale=0,building=0;
-    };
-    std::array<FontPage,4> fontPages;
-    struct GlyphRun {
-        Buffer positions;
-        std::array<float,8> transform{};
-        unsigned still=0;
-    };
-    std::vector<GlyphRun> glyphRuns;
-    size_t nextRun=0;
-    void alignGlyphs(Buffer&,const std::array<float,8>&);
-    u64 aligned=0;
-    bool fontsPending=false;
-    int fontScale() const;
-    void requestFont(size_t slot);
-    void finishFont(size_t slot);
-    void updateFonts();
-    void bindFont(Texture&,size_t slot);
-    bool replaceFont(Texture&,Bytes,const Cpu&);
-    DisplaySettings labelSettings;
-    bool labelSrAvailable=false,labelFgAvailable=false;
-    GraphicsMenu::Panel labelPanel=GraphicsMenu::Panel::Options;
-    UiLanguage labelLanguage=UiLanguage::English;
     ComPtr<ID3D12Resource> filtered;
     ComPtr<ID3D12RootSignature> displayRoot;
     ComPtr<ID3D12PipelineState> displayPipeline;
@@ -560,7 +512,6 @@ struct Graphics::State {
             wait(b.pending);
             collectTiming(b);
             b.keep.clear();
-            if(!b.fontRetire.empty()) jobs.releaseFonts(b.fontRetire);
             b.frozen.reset();b.replay.reset();b.sampled=false;b.prepend=false;
             b.cursor=b.extra=0;
             b.entries=b.ops=0;
@@ -604,7 +555,7 @@ struct Graphics::State {
 
 void Graphics::State::upload(Texture& texture,u32 x,u32 y,u32 w,u32 h,Bytes pixels,u64 stride,u32 level) {
     Perf::Timer transfer(&Perf::render.upload);
-    const u32 rowBytes=texture.mask?w:w*4;
+    const u32 rowBytes=w*4;
     const u32 pitch=u32(up(rowBytes,D3D12_TEXTURE_DATA_PITCH_ALIGNMENT));
     const u64 total=u64(pitch)*h;
     require(h && w && stride>=rowBytes && pixels.size()==stride*(h-1)+rowBytes,"texture input bounds");
@@ -649,7 +600,7 @@ void Graphics::State::upload(Texture& texture,u32 x,u32 y,u32 w,u32 h,Bytes pixe
     D3D12_TEXTURE_COPY_LOCATION linear{},image{};
     linear.pResource=space.resource;linear.Type=D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
     linear.PlacedFootprint.Offset=space.offset;
-    linear.PlacedFootprint.Footprint={texture.mask?DXGI_FORMAT_R8_UNORM:DXGI_FORMAT_R8G8B8A8_UNORM,w,h,1,pitch};
+    linear.PlacedFootprint.Footprint={DXGI_FORMAT_R8G8B8A8_UNORM,w,h,1,pitch};
     image.SubresourceIndex=level;
     image.pResource=texture.storage.Get();image.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     transition(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST);
@@ -709,13 +660,12 @@ Graphics::Graphics(u32 width,u32 height):gpu(std::make_unique<State>()) {
         nullptr,IID_PPV_ARGS(&s.result)),"pixel readback");
 }
 void Graphics::prepareMaterials(Bytes main,bool wait) {
-    gpu->mainArchive=main;
     if(!wait && !gpu->etcAttempted) gpu->jobs.warmEtc();
     gpu->shaderJobs.start(main,wait);
 }
 Graphics::~Graphics() {
     gpu->frames.report();
-    std::cout<<format("DISPLAY spatial scenes={} native_ui={} aligned_runs={}\n",gpu->aaScenes,gpu->aaUi,gpu->aligned);
+    std::cout<<format("DISPLAY spatial scenes={} native_ui={}\n",gpu->aaScenes,gpu->aaUi);
     const auto& aa=gpu->smaa;
     if(aa.spatial) std::cout<<format("SMAA 1x frames={}\n",aa.spatial);
     const auto& m=gpu->motion;
@@ -743,8 +693,6 @@ u32 Graphics::characterDrawCount() const {return gpu->characterDraws;}
 void Graphics::configure(const DisplaySettings& settings,u64 scene,GraphicsMenu* menu) {
     auto& s=*gpu;
     s.filterDone=s.geometry=false;
-    if(s.nextRun) s.glyphRuns.resize(s.nextRun);
-    s.nextRun=0;
     auto& aa=s.smaa;
     auto& xe=s.xe;
     if(menu) {
@@ -758,10 +706,7 @@ void Graphics::configure(const DisplaySettings& settings,u64 scene,GraphicsMenu*
         s.temporalScene=scene;
     }
     const bool failed=(xe.sr && !xe.canSR) || (xe.fg && !xe.canFG);
-    if(settings==s.settings && !failed) {
-        if(s.fontsPending) s.updateFonts();
-        return;
-    }
+    if(settings==s.settings && !failed) return;
     require(settings.xess>=0 && settings.xess<int(DisplaySettings::scales.size()) &&
             (settings.fps==25 || settings.fps==60) &&
             std::ranges::find(settings.aaModes,settings.aa)!=settings.aaModes.end() &&
@@ -795,9 +740,7 @@ void Graphics::configure(const DisplaySettings& settings,u64 scene,GraphicsMenu*
         aa.surfaces={};
     }
     if(s.height!=u32(settings.height)) {
-        s.glyphRuns.clear();
         s.filtered.Reset();
-        s.labels.storage.Reset();
         s.width=settings.width();
         s.height=settings.height;
         s.createView(false);
@@ -811,7 +754,6 @@ void Graphics::configure(const DisplaySettings& settings,u64 scene,GraphicsMenu*
         }
     }
     s.settings=settings;
-    if(resize || s.fontsPending) s.updateFonts();
 }
 
 // Only the guest/render thread touches the swap chain. DXGI scales the
@@ -1096,11 +1038,6 @@ D3D12_RESOURCE_DESC Graphics::State::textureDesc(const Texture& t) {
     desc.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D;
     desc.Width=t.w;desc.Height=t.h;desc.DepthOrArraySize=1;desc.MipLevels=u16(capacity);
     desc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;desc.SampleDesc.Count=1;
-    if(t.mask) {
-        desc.Format=DXGI_FORMAT_R8_UNORM;
-        desc.MipLevels=1;
-        return desc;
-    }
     if(t.format!=0x8d64) desc.Flags=D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     else if(t.w*t.h>=128*128 && prepareEtc()) desc.Flags=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
     return desc;
@@ -1115,7 +1052,7 @@ void Graphics::State::materialize(Texture& t) {
         throw Unsupported(format("GPU texture budget used={} request={} limit={}",textureBytes,length,textureBudget));
     jobs.acquire(desc,length,textureBudget-textureBytes,t.storage);
     textureBytes+=length;
-    if(t.format==0x8d64 && !t.mask) jobs.prime(desc,length,textureBudget-textureBytes,textureBudget);
+    if(t.format==0x8d64) jobs.prime(desc,length,textureBudget-textureBytes,textureBudget);
     texturePeak=std::max(texturePeak,textureBytes);
     t.size=length;
     Perf::render.texture+=Perf::elapsed(started);
@@ -1172,9 +1109,6 @@ void Graphics::resourceCommand(Cpu& cpu,string_view name) {
                 name,a,b,w,h,cpu.arg(6),cpu.arg(7)));
         require(w<=8192 && h<=8192,"texture dimensions");
         auto& object=s.textures.at(id);
-        // A replacement ETC1 font has a single, immutable R8 mip. Only a
-        // complete redefinition can detach a name from this shared page.
-        require(!object.mask || (create && !level),"cannot modify a compressed font atlas");
         if(create && !level) {
             require(w && h,"empty texture");
             s.textureBytes-=object.size;
@@ -1182,7 +1116,6 @@ void Graphics::resourceCommand(Cpu& cpu,string_view name) {
             object.storage.Reset();
             object.size=0;object.w=w;object.h=h;object.levels=1;
             object.opaque=compressed || fmt==0x1907;
-            object.mask=false;object.fontSlot=0;
             object.format=u32(c);
             object.etc={};object.encoded=0;
         }
@@ -1197,7 +1130,6 @@ void Graphics::resourceCommand(Cpu& cpu,string_view name) {
                 auto& block=object.etc.at(level);
                 require(length==u32(cpu.arg(6)) && s.packedBytes+length<=(256ull<<20) && source,"ETC1 upload bounds");
                 auto data=cpu.bytes(source,length);
-                if(!level && h==2048 && (w==1024 || w==2048) && s.replaceFont(object,data,cpu)) return;
                 if(object.storage) {
                     s.decodeLevel(object,data,w,h,level);
                 } else {

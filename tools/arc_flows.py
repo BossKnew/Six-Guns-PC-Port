@@ -4,14 +4,11 @@ Only AAPCS64 integer routines listed below are admitted. Loads/stores use the
 host's checked address space. A callback returns to an immutable resume slot,
 so the original scheduler can preempt, block and resume a game thread.
 """
-import io
 from pathlib import Path
 import re
 import sys
-from zipfile import ZipFile
-from hashlib import sha256
-from aot_build import APK, IMAGE, ROOT, write_if_changed
-from translate_arc import ARC, LEAVES
+from arc_image import check_image, function_lifter, read_image, write_if_changed
+from translate_arc import LEAVES, LOCAL_LEAVES
 
 ROUTES=[
     ("levelUpdate",0xb0bcac,884), ("levelRender",0xb0c4a4,232),
@@ -26,17 +23,8 @@ ROUTES=[
 ]
 
 def emit(code):
-    if sha256(code).hexdigest()!=IMAGE:
-        raise ValueError("No flow profile for this library")
-    sys.path[:0]=[str(ARC),str(ROOT/"build/analysis-local")]
-    import lifter as arc
-    elf=arc.ELFFile(io.BytesIO(code))
-    symbols={s["st_value"]:(s.name,s["st_size"]) for s in elf.get_section_by_name(".dynsym").iter_symbols()
-             if s["st_info"]["type"]=="STT_FUNC" and s["st_value"]}
-    lifter=arc.Lifter()
-    lifter.pc_notes=False
-    lifter.image_sections=arc.data_sections(elf)
-    lifter.plt_names=arc.plt_symbols(elf)
+    check_image(code)
+    lifter, symbols = function_lifter(code)
     dest={v:k for k,(v,_) in symbols.items()}
     entries=[]
     body=[]
@@ -141,14 +129,12 @@ def emit(code):
     return "\n".join(head+['  default:throw Unsupported("unmapped ARC return");','  }']+body+["}",""])
 
 if __name__=="__main__":
-    with ZipFile(APK) as archive:
-        src=emit(archive.read("lib/arm64-v8a/libAndroid.so"))
+    src=emit(read_image())
     out=Path(sys.argv[1])
     write_if_changed(out,src.encode())
     table=[f"fn0_{p:x}" for p,*_ in LEAVES]
-    externs=table+["fn0_9ff6dc","fn0_a5ac98","fn0_9f913c","fn0_d02a40","fn0_9ff638"]
     declarations=['extern "C" {',"void arc_set_image(size_t,uint64_t,uint64_t);"]
-    declarations.extend(f'void {name}(Arm64Ctx*);' for name in dict.fromkeys(externs))
+    declarations.extend(f'void fn0_{pc:x}(Arm64Ctx*);' for pc in LOCAL_LEAVES)
     declarations.extend(["}",'static constexpr Arc64Fn arcTargets[]={'+",".join(table)+'};'])
     write_if_changed(out.with_name("arc_targets.inc"),("\n".join(declarations)+"\n").encode())
     print("ARC flows",len(ROUTES),"entries",src.count(":goto resume"))

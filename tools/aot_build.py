@@ -12,29 +12,16 @@ import struct
 import subprocess
 import tempfile
 from time import perf_counter
-from zipfile import ZipFile
 
+from arc_image import ARC, IMAGE, ROOT, check_image, digest, read_image, write_if_changed
+from translate_arc import generate
 from translate_math import emit
-from translate_arc import ARC, generate
 
-ROOT = Path(__file__).resolve().parents[1]
-
-def find_apk():
-    for path in (ROOT / "GameFiles").rglob("*.apk"):
-        if path.is_file() and path.stat().st_size == 27866311:
-            if sha256(path.read_bytes()).hexdigest() == "224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37":
-                return path
-    raise FileNotFoundError("Place the original Six-Guns 2.9.9a APK under GameFiles before building.")
-
-
-APK = find_apk()
-IMAGE = "502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e"
 
 # Only straight-line functions with known signatures and a bounded footprint.
 # A fourth vector component is untouched for RotateVect, written for TransformVect.
 def lower(code):
-    if sha256(code).hexdigest() != IMAGE:
-        raise ValueError("No AOT profile for this ARM64 image")
+    check_image(code)
     coeff = []
     rows = [
         ("synthesis32", 0x13464a0, 514, {0:("input",32),1:("out",64)}, "const float* input,float* out,const float* coeff"),
@@ -53,7 +40,7 @@ def lower(code):
         ("scale3",0x9f980c,8,{0:("a",3)},"const float* a,float factor,float* out"),
         ("lengthSq",0x9fab88,6,{0:("a",3)},"const float* a,float* out"),
     ])
-    body = ["#include <cmath>", "namespace sg::aot {"]
+    body = ['#include "arm64_context.h"', "namespace sg::aot {"]
     headers = ["#pragma once", "namespace sg::aot {"]
     for name, pc, count, arrays, signature in rows:
         old = len(coeff)
@@ -68,19 +55,6 @@ def lower(code):
     headers.extend(["}",arc_header])
     return ("\n".join(body)+"\n").encode(), ("\n".join(headers)+"\n").encode(), [
         {"name": name, "rva": hex(pc), "instructions": n} for name,pc,n,_,_ in rows]+arc_meta
-
-
-def digest(path):
-    return sha256(path.read_bytes()).hexdigest()
-
-
-def write_if_changed(path, data):
-    if path.is_file() and path.read_bytes() == data:
-        return
-    path.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
-        f.write(data)
-    os.replace(f.name, path)
 
 
 def valid(directory, key):
@@ -104,8 +78,7 @@ def build(compiler, config, cache, dest):
     compiler = compiler.resolve(strict=True)
     flags = ["/nologo","/c","/O2","/Gy","/fp:precise","/std:c++20","/permissive-",
              "/EHsc","/MTd" if config=="Debug" else "/MT"]
-    with ZipFile(APK) as z:
-        body, header, functions = lower(z.read("lib/arm64-v8a/libAndroid.so"))
+    body, header, functions = lower(read_image())
     inputs = dict(abi="windows-x64-msvc-v1", image=IMAGE, source=sha256(body+header).hexdigest(),
                   cl=digest(compiler), compiler_dir=str(compiler.parent), config=config,
                   flags=flags, generator=digest(Path(__file__)), translator=digest(Path(__file__).with_name("translate_math.py")),

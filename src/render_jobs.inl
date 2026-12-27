@@ -111,11 +111,6 @@ public:
     bool textures=false;
     u64 packed{};
     ~RenderJobs() {stop();}
-    void releaseFonts(std::vector<ComPtr<ID3D12Resource>>& finished) {
-        // This runs after the batch fence. With no worker or a full queue,
-        // destruction of the unqueued closure safely releases on this thread.
-        enqueue([resources=std::exchange(finished,{})]() mutable {resources.clear();});
-    }
     void start(ID3D12Device* gpu) {
         device=gpu;
         const auto mode=hostOption("SG_PSO_JOBS");

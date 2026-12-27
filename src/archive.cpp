@@ -20,8 +20,7 @@ namespace {
     static constexpr Pin pins[]={
         {27866311,"APK","224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37"},
         {757030504,"OBB main","07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212"},
-        {16911303,"OBB patch","9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8"},
-        {117351964,"SourceHanSans.ttc","1382ea173f57af2ef9de32b41ce24d9c33fe69b8f4f2eae7cf05e64a4efd8aef"}
+        {16911303,"OBB patch","9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8"}
     };
 }
 

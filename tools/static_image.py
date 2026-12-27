@@ -14,18 +14,30 @@ import re
 import shutil
 import subprocess
 import time
-from zipfile import ZipFile
 
-from aot_build import APK, IMAGE, ROOT, digest, write_if_changed
-from arc_image import generate
-from translate_arc import ARC
+from arc_image import ARC, IMAGE, ROOT, digest, generate, load_lifter, read_image, write_if_changed
 
+SHARDS = 96
+PART_COUNT = SHARDS + 1  # The last unit covers gaps in the original symbol table.
 FIRST, END = 0x91f430, 0x13c2da8
 BASE = 0x30000000
 DEST = ROOT / "build/static-image"
 SOURCES = ROOT / "build/arc-image/generated"
 EXTRA = [(0x97b748, 0x98fbcc), (0xddd9bc, 0xddd9ec)]
-LITERAL = (0x134b8bc, 0x134b8c4)
+# Three LDR S literals after RET at 0x134b8b4. The first (FLT_MAX)
+# also decodes as FCVTZU, so the upstream gap scan gives it a function.
+LITERAL = (0x134b8b8, 0x134b8c4)
+# All FPSR reads in the pinned ELF belong to __sfp_handle_exceptions.
+# Its five blocks deliberately raise exceptions with constant operands.
+# Track the flags in guest state even when MSVC folds those operations.
+# Overflow and underflow here both round inexactly.
+SFP_RAISES = {
+    0x134b860: ("fdiv", "s0, s1, s1", 0x01),  # 0 / 0
+    0x134b874: ("fdiv", "s0, s1, s2", 0x02),  # 1 / 0
+    0x134b888: ("fadd", "s0, s1, s2", 0x14),  # FLT_MAX + 1e32
+    0x134b898: ("fmul", "s0, s1, s1", 0x18),  # FLT_MIN squared
+    0x134b8ac: ("fsub", "s0, s1, s2", 0x10),  # FLT_MAX - 1
+}
 FUNCTION = re.compile(r"^void fn0_([0-9a-f]+)\(Arm64Ctx\* c\) \{\n.*?\n\}", re.M | re.S)
 INSN = re.compile(r"^  /\* ([0-9a-f]+): (\S+) (.*?) \*/\n", re.M)
 LABEL = re.compile(r"^L_([a-f0-9]+):;\n", re.M)
@@ -45,8 +57,7 @@ def hooks():
 
 def supplement(image):
     """Lift code in gaps between the upstream unwind/symbol extents."""
-    import lifter
-    arc = lifter.Lifter()
+    arc = load_lifter().Lifter()
     chunks = []
     for start, end in EXTRA:
         cursor = start
@@ -65,7 +76,7 @@ def supplement(image):
 
 def lower(start, raw, overrides, extra_entries=()):
     labels = {int(x, 16) for x in LABEL.findall(raw)}
-    raw = LABEL.sub("", raw).replace("arc_image_bases[0]", "SG_BASE")
+    raw = LABEL.sub("", raw.rstrip()).replace("arc_image_bases[0]", "SG_BASE")
     insns = list(INSN.finditer(raw))
     end = start + 4 * len(insns)
     if (not insns or start<FIRST or start%4 or end>END
@@ -109,24 +120,16 @@ def lower(start, raw, overrides, extra_entries=()):
             code = f"  return sg_trap(s,0x{BASE+pc:x}ull);\n"
         elif op == "clrex":
             code = "  s->width=0;\n"
-        elif op == "fcvtzs" and args.startswith("v") and "#" in args:
-            # Unlike the scalar emitter, upstream omits the fractional bits
-            # on vector FCVTZS. Use a temporary so src and dst may alias.
-            match = re.fullmatch(r"v(\d+)\.4s, v(\d+)\.4s, #(0x[\da-f]+|\d+)", args)
-            if not match:
-                raise ValueError(f"Unknown fixed-point conversion at {pc:x}")
-            dst, src, scale = (int(v,0) for v in match.groups())
-            code = ("  { Arm64Vec t;\n" +
-                    "".join(f"    t.i32[{j}]=arc_f2i32((double)c->q[{src}].f32[{j}]*{1<<scale}.0);\n"
-                            for j in range(4)) + f"    c->q[{dst}]=t; }}\n")
-        elif op == "movi" and "msl" in args:
-            # MSL sets all low bits, e.g. #0x7f, msl #8 is 32767.
-            match = re.fullmatch(r"v(\d+)\.4s, #(0x[\da-f]+|\d+), msl #(\d+)", args)
-            if not match:
-                raise ValueError(f"Unknown MSL immediate at {pc:x}")
-            dst, imm, shift = (int(v,0) for v in match.groups())
-            value = ((imm+1)<<shift)-1
-            code = "".join(f"  c->q[{dst}].u32[{j}]={value}u;\n" for j in range(4))
+        elif op == "mrs" and args.endswith(", fpsr"):
+            if pc-4 not in SFP_RAISES:
+                raise ValueError(f"Unreviewed FPSR read at {pc:x}")
+            reg = int(args.split(",")[0].removeprefix("x"))
+            code = f"  ARC_X_W(c, {reg}, s->fpsr);\n"
+        elif pc in SFP_RAISES:
+            expected, operands, flags = SFP_RAISES[pc]
+            if (op, args) != (expected, operands):
+                raise ValueError(f"Unexpected FP exception sequence at {pc:x}")
+            code += f"  s->fpsr |= 0x{flags:x}u;\n"
         elif "fn0_" in code:
             code = TAIL.sub(lambda m: f"return 0x{BASE+int(m[1],16):x}ull;", code)
         if "goto L_" in code:
@@ -217,6 +220,8 @@ def translate(index, source, overrides):
         start = int(m[1], 16)
         if start < FIRST:  # PLT slots are resolved from the relocated GOT.
             continue
+        if LITERAL[0] <= start < LITERAL[1]:
+            continue
         code, entries, end = lower(start, m[0], overrides)
         blocks.append(code)
         table.append(f"run_{start:x}")
@@ -254,13 +259,10 @@ def build(jobs):
         raise RuntimeError("Use MSVC x64 developer shell")
     DEST.mkdir(exist_ok=True, parents=True)
     SOURCES.parent.mkdir(exist_ok=True, parents=True)
-    meta = generate(SOURCES.parent, 96)
+    image = read_image()
+    meta = generate(SOURCES.parent, SHARDS, image)
     if meta["stubs"] or meta["unsupported"] or meta["key"]["image"] != IMAGE:
         raise ValueError("Incomplete source lift")
-    with ZipFile(APK) as apk:
-        image = apk.read("lib/arm64-v8a/libAndroid.so")
-    if sha256(image).hexdigest() != IMAGE:
-        raise ValueError("Unexpected game image")
     overrides = hooks()
     common = ["/nologo", "/TC", "/c", "/std:c11", "/fp:precise", "/MT", "/bigobj",
               "/utf-8", "/I"+str(ARC), "/I"+str(ROOT/"src")]
@@ -268,26 +270,28 @@ def build(jobs):
     key = dict(image=IMAGE, generator=digest(Path(__file__)), sites=sorted(overrides),
                abi=digest(ROOT/"src/static_abi.h"), context=digest(ARC/"arm64_context.h"),
                compiler=digest(Path(cl)), options=common)
-    count = 97
     def part(i):
         name = f"static_{i:03d}"
         src, obj, stamp = [DEST/(name+ext) for ext in (".c",".obj",".json")]
         fname = f"lifted_{i:03d}.c"
         flags = ["/Od"] if i == 10 else ["/O2","/Os"]
-        token = dict(key, input=meta["files"].get(fname, IMAGE), flags=flags)
+        # The supplementary shard runs the lifter directly, without an
+        # intermediate lifted_NNN.c whose digest would invalidate its cache.
+        source_key = meta["key"] if i == SHARDS else meta["files"].get(fname, IMAGE)
+        token = dict(key, input=source_key, flags=flags)
         old = None
         if obj.exists() and stamp.exists():
             old = json.loads(stamp.read_text())
             if (all(old["key"].get(k) == v for k,v in token.items())
                     and src.is_file() and old["key"].get("code") == digest(src) and old["hash"] == digest(obj)):
                 return old
-        if i == count:
-            code = ("\n".join(f"void sg_part_{j}(SgFunction *);" for j in range(count)) +
+        if i == PART_COUNT:
+            code = ("\n".join(f"void sg_part_{j}(SgFunction *);" for j in range(PART_COUNT)) +
                     "\nvoid sg_install(SgFunction *t){\n" +
-                    "\n".join(f"  sg_part_{j}(t);" for j in range(count)) + "\n}\n")
+                    "\n".join(f"  sg_part_{j}(t);" for j in range(PART_COUNT)) + "\n}\n")
             data, spans, n = b'#include "static_abi.h"\n'+code.encode(), [], 0
         else:
-            source = supplement(image) if i == 96 else (SOURCES/fname).read_text()
+            source = supplement(image) if i == SHARDS else (SOURCES/fname).read_text()
             data, spans, n = translate(i, source, overrides)
         token["code"] = sha256(data).hexdigest()
         write_if_changed(src, data)
@@ -307,10 +311,10 @@ def build(jobs):
         return info
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         records = []
-        for i, record in enumerate(pool.map(part, range(count+1))):
+        for i, record in enumerate(pool.map(part, range(PART_COUNT+1))):
             records.append(record)
             if i%8 == 0:
-                print(f"Static x64 units {i+1}/{count+1}", flush=True)
+                print(f"Static x64 units {i+1}/{PART_COUNT+1}", flush=True)
     seen = bytearray((END-FIRST)//4)
     for record in records:
         for a,b in record["spans"]:

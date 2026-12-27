@@ -171,7 +171,6 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
         std::vector<u32> sequence;
         if(expand) sequence.resize(count);
         const auto view=s.view();
-        bool font=false;
         // Decompression can enqueue uploads or flush the current list. Resolve
         // all sampled textures before reserving any draw-local GPU addresses.
         for(u32 i=0;i<p.textureCount;++i) if(p.sampled[i]) {
@@ -179,7 +178,6 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
             if(id && id!=view.texture) {
                 auto& texture=s.textures.at(id);
                 s.materialize(texture);
-                font|=texture.mask;
             }
             // GLES2 texture name zero has no complete image in this game.
             // Use an explicit opaque-black texel, outside the guest ID pool.
@@ -207,10 +205,10 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
         // Immediate menus and 25 Hz gameplay do not use motion packets.
         // Switch to the 2D painter before allocating any draw-local handles.
         if(!view.texture && s.spatialAA() && !s.filterDone && (!s.motion.capture || !s.motion.capture->deferred)) {
-            const bool ui=font || (p.spriteTransform>=0 && !s.depthState.DepthEnable);
+            const bool ui=p.spriteTransform>=0 && !s.depthState.DepthEnable;
             if(!ui) s.geometry=true;
-            else if(s.geometry || font) {
-                if(s.geometry) s.displayPass(GraphicsMenu{},true);
+            else if(s.geometry) {
+                s.displayPass();
                 ++s.aaUi;
                 s.filterDone=true;
                 s.begin(p.textureCount);
@@ -242,12 +240,10 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
                 auto& texture=id?s.textures.at(id):s.default2D;
                 require(texture.storage && texture.target==0xde1,"sampler needs texture2D");
                 D3D12_SHADER_RESOURCE_VIEW_DESC srv{};
-                srv.Format=texture.mask?DXGI_FORMAT_R8_UNORM:DXGI_FORMAT_R8G8B8A8_UNORM;
+                srv.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
                 srv.ViewDimension=D3D12_SRV_DIMENSION_TEXTURE2D;
                 srv.Texture2D.MipLevels=texture.levels;
-                srv.Shader4ComponentMapping=texture.mask?
-                    D3D12_ENCODE_SHADER_4_COMPONENT_MAPPING(0,0,0,D3D12_SHADER_COMPONENT_MAPPING_FORCE_VALUE_1):
-                    texture.opaque?
+                srv.Shader4ComponentMapping=texture.opaque?
                     D3D12_ENCODE_SHADER_4_COMPONENT_MAPPING(0,1,2,D3D12_SHADER_COMPONENT_MAPPING_FORCE_VALUE_1):
                     D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
                 s.hold(texture.storage.Get());
@@ -387,10 +383,6 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
             } else {
                 require(length<=16ull<<20,"client vertex bytes");
                 raw=cpu.bytes(input.offset,length);
-                if(font && !view.texture && key=="inPos" && p.spriteTransform>=0 && indexed &&
-                   a==4 && input.type==0x1406 && input.size==4 && stride==16 &&
-                   vertexCount<=4096 && vertexCount%4==0 && count==vertexCount/4*6)
-                    s.alignGlyphs(raw,read<std::array<float,8>>(p.vertex,p.spriteTransform));
                 if(formatId!=DXGI_FORMAT_UNKNOWN) address=upload(raw);
             }
             UINT sizeBytes=UINT(length),pitch=stride;
@@ -408,10 +400,10 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
                     };
                     auto& out=converted[j*input.size+k];
                     switch(input.type) {
-                    case 0x1400:out=read.operator()<std::int8_t>();break;
-                    case 0x1401:out=read.operator()<u8>();break;
-                    case 0x1402:out=read.operator()<std::int16_t>();break;
-                    case 0x1403:out=read.operator()<u16>();break;
+                    case 0x1400:out=read.template operator()<std::int8_t>();break;
+                    case 0x1401:out=read.template operator()<u8>();break;
+                    case 0x1402:out=read.template operator()<std::int16_t>();break;
+                    case 0x1403:out=read.template operator()<u16>();break;
                     case 0x140c:{
                         std::int32_t n{};
                         std::memcpy(&n,src,4);
