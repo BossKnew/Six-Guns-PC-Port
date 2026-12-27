@@ -6,7 +6,7 @@
 
 **Parcourez le Far West sous Windows au clavier et à la souris.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,9 +35,9 @@
 
 ## 📦 Installation
 
-Pour le moment, seule la [compilation à partir des sources](#build) permet de jouer à la **v1.1.0**. Les étapes ci-dessous concernent les versions Windows déjà publiées.
+**v1.1.0** · [ZIP Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Compiler les sources](#build)
 
-1. Téléchargez le ZIP Windows x64 depuis [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) et décompressez-le entièrement. Laissez les DLL à côté de `SixGuns-PC.exe`.
+1. Extrayez tout le contenu du ZIP dans un dossier accessible en écriture. Laissez les DLL à côté de `SixGuns-PC.exe`.
 2. Placez le fichier `.apk` d’origine dans `GameFiles`.
 3. Extrayez **les deux fichiers `.obb`** (main et patch) de l’archive de données et placez-les dans `GameFiles`. Ne décompressez pas les OBB.
 4. Lancez `SixGuns-PC.exe`. Gardez les trois fichiers en place avec leurs extensions. Le jeu explore tous les sous-dossiers, même imbriqués ou nommés dans une autre langue.

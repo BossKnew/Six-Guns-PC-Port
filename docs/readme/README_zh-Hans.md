@@ -6,7 +6,7 @@
 
 **在 Windows 上用键鼠驰骋西部荒野。**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,9 +35,9 @@
 
 ## 📦 安装方法
 
-**v1.1.0** 暂未发布 Windows 压缩包，目前请[从源码构建](#build)。以下步骤适用于已发布的 Windows 版本。
+**v1.1.0** · [Windows x64 便携版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [从源码构建](#build)
 
-1. 从 [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) 下载 Windows x64 便携版，完整解压。请保留 `SixGuns-PC.exe` 同目录下的 DLL。
+1. 将 ZIP 完整解压到可写目录。请保留 `SixGuns-PC.exe` 同目录下的 DLL。
 2. 把原版 `.apk` 放进 `GameFiles` 文件夹。
 3. 解压数据包的外层压缩文件，将得到的 **main 和 patch 两个 `.obb` 文件** 都放入 `GameFiles`。不要继续解压 OBB。
 4. 双击 `SixGuns-PC.exe`。程序会自动搜索所有子目录，支持多层嵌套、中文等非英文路径。三个文件可以分开放置，请保留扩展名，之后每次启动都需要这些文件。

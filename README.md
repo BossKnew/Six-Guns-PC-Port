@@ -6,7 +6,7 @@
 
 **Ride across the Wild West on Windows with a mouse and keyboard.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](LICENSE)
 
@@ -35,9 +35,9 @@
 
 ## 📦 Installation
 
-**v1.1.0** is currently available [from source](#build) only. The steps below apply to published Windows builds.
+**v1.1.0** · [Windows x64 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Build from source](#build)
 
-1. Extract the entire Windows x64 ZIP from [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases). Keep the DLLs beside `SixGuns-PC.exe`.
+1. Extract the entire ZIP into a writable folder. Keep the DLLs beside `SixGuns-PC.exe`.
 2. Put the original `.apk` under `GameFiles`.
 3. Unpack the outer data archive and put **both** `.obb` files (main and patch) under `GameFiles`. Leave the OBB files intact.
 4. Run `SixGuns-PC.exe`. Keep all three files in place. Subfolders can be nested, have non-English names or differ between files. Keep the file extensions.

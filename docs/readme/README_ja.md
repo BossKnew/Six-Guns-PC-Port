@@ -6,7 +6,7 @@
 
 **Windows でマウスとキーボードを使い、西部の荒野を駆け抜けよう。**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,9 +35,9 @@
 
 ## 📦 インストール
 
-**v1.1.0** の Windows 版 ZIP はまだ公開されていません。現時点では[ソースからビルド](#build)してください。以下は公開済みの Windows 版のインストール手順です。
+**v1.1.0** · [Windows x64 版 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [ソースからビルド](#build)
 
-1. [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) から Windows x64 用 ZIP をダウンロードし、すべて展開します。DLL は `SixGuns-PC.exe` と同じ場所に置いてください。
+1. ZIP 全体を書き込み可能なフォルダーに展開します。DLL は `SixGuns-PC.exe` と同じ場所に置いてください。
 2. 元の `.apk` を `GameFiles` に入れます。
 3. データの外側のアーカイブを展開し、**main と patch の両方の `.obb`** を `GameFiles` に入れます。OBB 自体は展開しません。
 4. `SixGuns-PC.exe` を起動します。日本語名や複数階層のサブフォルダーも自動検索するので、別々の場所に入れても構いません。拡張子は変えず、毎回の起動に必要な 3 ファイルはそのまま残してください。

@@ -6,7 +6,7 @@
 
 **Recorre el Lejano Oeste en Windows con teclado y ratón.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases)
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,9 +35,9 @@
 
 ## 📦 Instalación
 
-**v1.1.0** solo está disponible por ahora como [código fuente](#build). Los pasos siguientes se aplican a las versiones ya publicadas para Windows.
+**v1.1.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Compilar el código](#build)
 
-1. Descarga el ZIP para Windows x64 de [Releases](https://github.com/BossKnew/Six-Guns-PC-Port/releases) y extrae todo su contenido. Deja las DLL junto a `SixGuns-PC.exe`.
+1. Extrae todo el ZIP en una carpeta con permisos de escritura. Deja las DLL junto a `SixGuns-PC.exe`.
 2. Coloca el `.apk` original en `GameFiles`.
 3. Descomprime el paquete de datos y coloca **los dos archivos `.obb`** (main y patch) en `GameFiles`. No descomprimas los OBB.
 4. Ejecuta `SixGuns-PC.exe`. Conserva los tres archivos con sus extensiones. El programa busca en todas las subcarpetas, aunque tengan nombres en otros idiomas o varios niveles de profundidad.
