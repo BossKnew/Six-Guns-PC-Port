@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> Vielen Dank an [@sp00nznet](https://github.com/sp00nznet) und alle Mitwirkenden von [AndroidRecomp](../../third_party/androidrecomp) für den ARM64-Übersetzer und die Laufzeitfunktionen, die diese Portierung nutzt.
+> Unser besonderer Dank gilt [@sp00nznet](https://github.com/sp00nznet) und allen, die an **[AndroidRecomp](https://github.com/sp00nznet/androidrecomp)** mitgewirkt haben. Bei der Portierung von *Six-Guns* auf Windows haben wir uns an ihrem ARM64-Übersetzer orientiert.
 
 ## ✨ Highlights
 

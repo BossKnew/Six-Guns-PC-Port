@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> Merci à [@sp00nznet](https://github.com/sp00nznet) et aux contributeurs d’[AndroidRecomp](../../third_party/androidrecomp) pour le traducteur ARM64 et les fonctions d’exécution utilisés dans ce portage.
+> Un grand merci à [@sp00nznet](https://github.com/sp00nznet) et aux contributeurs d’**[AndroidRecomp](https://github.com/sp00nznet/androidrecomp)**. Leur traducteur ARM64 nous a servi de référence pour le portage de *Six-Guns* sous Windows.
 
 ## ✨ Points forts
 

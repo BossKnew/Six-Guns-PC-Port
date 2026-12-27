@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> ARM64 変換ツールとランタイムの開発に携わった [@sp00nznet](https://github.com/sp00nznet) 氏と [AndroidRecomp](../../third_party/androidrecomp) のコントリビューターの皆様に感謝します。
+> [@sp00nznet](https://github.com/sp00nznet) 氏と **[AndroidRecomp](https://github.com/sp00nznet/androidrecomp)** のコントリビューターの皆様に心より感謝します。『Six-Guns』を Windows に移植するにあたり、皆様が開発した ARM64 変換ツールを参考にしました。
 
 ## ✨ 主な機能
 

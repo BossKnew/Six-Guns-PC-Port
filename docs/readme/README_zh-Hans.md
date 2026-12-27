@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> 感谢 [@sp00nznet](https://github.com/sp00nznet) 和 [AndroidRecomp](../../third_party/androidrecomp) 贡献者提供本项目使用的 ARM64 转换器与运行时支持。
+> 特别感谢 [@sp00nznet](https://github.com/sp00nznet) 和 **[AndroidRecomp](https://github.com/sp00nznet/androidrecomp)** 的所有贡献者。我们在将《六发左轮》移植到 Windows 的过程中，参考了他们的 ARM64 转译器。
 
 ## ✨ 主要特色
 

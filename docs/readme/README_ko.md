@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> 이 프로젝트에 사용된 ARM64 변환기와 런타임 기능을 개발한 [@sp00nznet](https://github.com/sp00nznet) 님과 [AndroidRecomp](../../third_party/androidrecomp) 기여자 여러분께 감사드립니다.
+> [@sp00nznet](https://github.com/sp00nznet) 님과 **[AndroidRecomp](https://github.com/sp00nznet/androidrecomp)** 기여자 여러분께 특별히 감사드립니다. *Six-Guns*를 Windows로 이식할 때 여러분이 개발한 ARM64 변환기를 참고했습니다.
 
 ## ✨ 주요 기능
 

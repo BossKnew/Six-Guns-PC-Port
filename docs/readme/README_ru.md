@@ -17,7 +17,7 @@
 </div>
 
 > [!NOTE]
-> Благодарим [@sp00nznet](https://github.com/sp00nznet) и участников проекта [AndroidRecomp](../../third_party/androidrecomp) за транслятор ARM64 и вспомогательные функции среды выполнения, которые используются в этой версии игры.
+> Отдельное спасибо [@sp00nznet](https://github.com/sp00nznet) и всем участникам проекта **[AndroidRecomp](https://github.com/sp00nznet/androidrecomp)**. При переносе *Six-Guns* на Windows мы опирались на разработанный ими транслятор ARM64.
 
 ## ✨ Основные возможности
 
