@@ -10,9 +10,9 @@
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
-[English](../../README.md) | [Español](README_es.md) | **[Français](README_fr.md)** | [日本語](README_ja.md) | [简体中文](README_zh-Hans.md)
+[English](../../README.md) | [Deutsch](README_de.md) | [Español](README_es.md) | **[Français](README_fr.md)** | [日本語](README_ja.md) | [한국어](README_ko.md) | [Português](README_pt.md) | [Русский](README_ru.md) | [简体中文](README_zh-Hans.md) | [繁體中文](README_zh-Hant.md)
 
-<img src="../startup.png" alt="Écran de chargement de Six-Guns" width="49%"> <img src="../ride.png" alt="Promenade à cheval" width="49%">
+<img src="../startup.jpg" alt="Écran de chargement de Six-Guns" width="49%"> <img src="../ride.jpg" alt="Promenade à cheval" width="49%">
 
 </div>
 
@@ -70,7 +70,7 @@ Lancez cette commande PowerShell depuis le dossier de l’EXE. Le code `0` confi
 
 ## 🌐 Langues
 
-Le jeu mémorise votre langue et utilise ses polices d’origine. Les menus **Display** et **Graphics** restent en anglais. Si vous choisissez l’anglais, le chinois simplifié ou le chinois traditionnel, les indications pour le clavier et la souris apparaissent en anglais. Les textes du scénario et des missions restent dans la langue choisie.
+Le jeu mémorise votre langue et utilise ses polices d’origine. Quelle que soit la langue choisie, les menus **Display** et **Graphics** ainsi que les indications de la version PC pour le clavier et la souris s’affichent en anglais. Les textes du scénario et des missions restent dans la langue choisie.
 
 ## 💾 Sauvegarde et réglages
 
@@ -115,7 +115,7 @@ Pour lancer les [tests du traducteur](../../tests) sans les fichiers du jeu, ouv
 
 ## 🧩 Compatibilité
 
-La version 1.1.0 corrige les bordures incomplètes des boîtes de dialogue et aligne les boutons en bas des pages de réglages. Le traducteur ARM64 traite les cas limites des opérations arithmétiques avec plus de précision et vérifie davantage de cibles de branchement.
+Le traducteur ARM64 traite les cas limites des opérations arithmétiques avec plus de précision et vérifie davantage de cibles de branchement.
 
 Seule la version 2.9.9a est prise en charge. La boutique modifie uniquement la sauvegarde locale. Les services en ligne sont indisponibles. Certaines missions et cartes graphiques restent à tester.
 

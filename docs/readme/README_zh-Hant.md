@@ -1,0 +1,124 @@
+<div align="center">
+
+<img src="../icon.png" alt="Six-Guns" width="120" height="120">
+
+# 六發左輪（Six-Guns）PC 版
+
+**在 Windows 上用滑鼠和鍵盤馳騁西部荒野。**
+
+[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
+[![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
+
+[English](../../README.md) | [Deutsch](README_de.md) | [Español](README_es.md) | [Français](README_fr.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [Português](README_pt.md) | [Русский](README_ru.md) | [简体中文](README_zh-Hans.md) | **[繁體中文](README_zh-Hant.md)**
+
+<img src="../startup.jpg" alt="六發左輪載入畫面" width="49%"> <img src="../ride.jpg" alt="騎馬探索西部荒野" width="49%">
+
+</div>
+
+> [!NOTE]
+> 感謝 [@sp00nznet](https://github.com/sp00nznet) 和 [AndroidRecomp](../../third_party/androidrecomp) 的貢獻者提供本專案使用的 ARM64 轉譯器與執行階段支援。
+
+## ✨ 主要特色
+
+- 支援離線遊玩、滑鼠瞄準、鍵盤快速鍵和本機存檔。
+- **離線商店完整保留了線上商店的常用功能**。22 種資源包都能免費領取，也可以啟用 VIP 資格、提升等級及續期。
+- 最高支援 **4K 解析度、60 FPS**。使用相容的顯示卡即可開啟 Intel XeSS 超解析度和 2 倍畫格生成。
+- 免安裝版 ZIP 已內含必要的圖形函式庫，玩家無須安裝開發工具。
+
+<a name="requirements"></a>
+
+## 💻 系統需求
+
+- Windows 10 或 11（64 位元）、支援 Direct3D 12 的顯示卡，以及具有寫入權限的資料夾。
+- 請自備合法取得的 Android 版 **Six-Guns 2.9.9a**。遊戲需要一個 APK 和兩個 OBB 檔案，下載的 ZIP 不含這些檔案。
+
+## 📦 安裝方式
+
+**v1.1.0** · [Windows x64 免安裝版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [從原始碼建置](#build)
+
+1. 將 ZIP 完整解壓縮到具有寫入權限的資料夾。請將 DLL 檔案和 `SixGuns-PC.exe` 放在同一個資料夾。
+2. 將原版的 `.apk` 檔案放入 `GameFiles` 資料夾。
+3. 解開資料包的外層壓縮檔，將 **main 和 patch 兩個 `.obb` 檔案** 都放入 `GameFiles`。請勿再解壓縮 OBB 檔案。
+4. 按兩下 `SixGuns-PC.exe` 啟動遊戲。程式會自動搜尋所有子資料夾，支援多層資料夾及各種語言的路徑。三個檔案可分開存放，請保留副檔名。每次啟動都需要這些檔案。
+
+```text
+SixGuns-PC.exe
+GameFiles/
+├── 安裝檔/Six-Guns.apk
+└── 資料檔/Android/obb/com.gameloft.android.ANMP.GloftSXHM/
+    ├── main.29431.com.gameloft.android.ANMP.GloftSXHM.obb
+    └── patch.29523.com.gameloft.android.ANMP.GloftSXHM.obb
+```
+
+<details>
+<summary>驗證遊戲檔案</summary>
+
+在執行檔所在的資料夾開啟 PowerShell，執行以下命令。傳回 `0` 表示三個檔案都通過驗證。若傳回 `2`，請核對版本、檔案大小及雜湊值。
+
+```powershell
+(Start-Process .\SixGuns-PC.exe -ArgumentList '--verify-files' -Wait -PassThru).ExitCode
+```
+
+| 檔案 | SHA-256 |
+| --- | --- |
+| APK | `224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37` |
+| main.29431 | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
+| patch.29523 | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
+
+</details>
+
+## 🌐 語言
+
+遊戲會記住所選語言並使用原版字型。所有語言下，PC 版新增的 **Display**（顯示）和 **Graphics**（圖形）選單以及鍵盤與滑鼠操作提示都以英文顯示。劇情、任務和對話仍使用所選語言。
+
+## 💾 存檔與設定
+
+更新前請先關閉遊戲，備份與執行檔放在同一個資料夾的 `offline.sav`（遊戲進度）和 `graphics.ini`（畫面設定）。執行記錄儲存在 `sessions` 資料夾。
+
+## 🎮 鍵盤與滑鼠操作
+
+| 動作 | 按鍵 |
+| --- | --- |
+| 移動、控制坐騎方向 | WASD |
+| 射擊 / 瞄準 | 按滑鼠左鍵 / 按住滑鼠右鍵 |
+| 裝填彈藥 / 投擲炸彈 / 翻滾 / 轉身 / 踢擊 | R / G / 空白鍵 / T / V |
+| 下一把 / 上一把武器 | Q 或向下捲動滾輪 / 向上捲動滾輪 |
+| 未瞄準時調整鏡頭距離。使用可變倍率瞄準鏡時，直接捲動滾輪即可調整倍率 | Ctrl + 滾輪 |
+| 出現提示時互動或進出掩體 | E |
+| 呼叫坐騎、上馬或下馬 / 加速 / 減速 | F / Shift / S |
+| 地圖 / 暫停或返回 / 商店 / 快速補給 | M / Esc / I / H |
+| 按住以暫時釋放游標 / 切換自動鎖定游標 | Alt / F9 |
+| 調整視窗大小 / 無邊框全螢幕 | F10 / F11 |
+
+## 🖥️ 顯示與圖形
+
+按一下主選單的齒輪，選擇 **Display**（顯示）或 **Graphics**（圖形）。**Restore Defaults**（還原預設值）只會重設目前頁面的設定。按一下 **Apply**（套用）或按 Enter 儲存，按 Esc 則會捨棄尚未儲存的變更。
+
+預設為 **1440p、視窗模式、開啟垂直同步、60 FPS**。遊戲邏輯每秒更新 25 次。60 FPS 模式會在支援的場景中進行動作插值。使用畫格生成功能前，請先設為 60 FPS。關閉超解析度後可選用 FXAA 或 SMAA，另支援最高 16 倍非等向性過濾。
+
+<a name="build"></a>
+
+## 🛠️ 從原始碼建置
+
+安裝 PowerShell 7、Visual Studio（含 MSVC x64 和適用於 Windows 的 C++ CMake 工具）、包含 `fxc.exe` 的 Windows SDK、CMake 3.26 或更新版本、Ninja 和 Python 3.12。將 [XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) 解壓縮到 `sdk/XeSS-SDK-3.0.2`，將三個遊戲檔案放入存放庫根目錄下的 `GameFiles` 資料夾，然後在根目錄執行以下命令。
+
+```powershell
+python -m pip install -r tools/requirements-aot.txt
+.\Build.ps1
+.\SixGuns-PC.exe
+```
+
+建置指令碼會下載並驗證 zlib，接著在本機轉譯你提供的 APK 中的 ARM64 函式庫。首次建置需要幾分鐘。可用 `-XeSS` 和 `-PythonExe` 指定路徑。
+
+執行[轉譯器測試](../../tests)無須遊戲檔案。在存放庫根目錄開啟 x64 開發人員 PowerShell，執行 `python -m unittest discover -s tests` 即可。
+
+## 🧩 相容性
+
+ARM64 轉譯器能更準確地處理算術運算的邊界情況，並檢查更多分支目標。
+
+本移植版僅支援 2.9.9a。商店操作只會影響本機存檔，無法使用線上服務。目前尚未測試所有任務與顯示卡的組合。
+
+## ⚖️ 授權條款
+
+[MIT](../../LICENSE) 授權條款僅適用於本專案原創的相容層程式碼，不授予遊戲本體、原始或轉譯後的遊戲程式碼、美術素材、名稱或字型的任何權利。第三方授權條款請參閱 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。本專案為非官方移植，與 Gameloft 無關。

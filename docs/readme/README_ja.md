@@ -10,9 +10,9 @@
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
-[English](../../README.md) | [Español](README_es.md) | [Français](README_fr.md) | **[日本語](README_ja.md)** | [简体中文](README_zh-Hans.md)
+[English](../../README.md) | [Deutsch](README_de.md) | [Español](README_es.md) | [Français](README_fr.md) | **[日本語](README_ja.md)** | [한국어](README_ko.md) | [Português](README_pt.md) | [Русский](README_ru.md) | [简体中文](README_zh-Hans.md) | [繁體中文](README_zh-Hant.md)
 
-<img src="../startup.png" alt="Six-Guns のロード画面" width="49%"> <img src="../ride.png" alt="馬に乗って荒野を探索" width="49%">
+<img src="../startup.jpg" alt="Six-Guns のロード画面" width="49%"> <img src="../ride.jpg" alt="馬に乗って荒野を探索" width="49%">
 
 </div>
 
@@ -70,7 +70,7 @@ EXE のあるフォルダーで以下の PowerShell コマンドを実行しま�
 
 ## 🌐 言語
 
-ゲームは選択した言語を記憶し、オリジナルのフォントを使用します。PC 版の **Display** と **Graphics** メニューは常に英語で表示されます。英語、簡体字中国語、繁体字中国語を選ぶと、キーボードとマウスの操作ガイドは英語で表示されます。ストーリーやクエストの文章は選択した言語のままです。
+ゲームは選択した言語を記憶し、オリジナルのフォントを使用します。すべての言語で、PC 版で追加された **Display** と **Graphics** のメニューやキーボードとマウスの操作ガイドは英語で表示されます。ストーリーやクエストの文章は選択した言語のままです。
 
 ## 💾 セーブデータと設定
 
@@ -115,7 +115,7 @@ python -m pip install -r tools/requirements-aot.txt
 
 ## 🧩 互換性
 
-v1.1.0 では、ダイアログの枠線が途切れる問題と設定画面下部のボタンのずれを修正しました。ARM64 変換ツールでは、算術演算の境界値の扱いを修正し、分岐先の検証範囲を広げました。
+ARM64 変換ツールでは、算術演算の境界値の扱いを修正し、分岐先の検証範囲を広げました。
 
 2.9.9a のみ対応します。ショップの操作はローカルセーブにのみ反映されます。オンラインサービスは利用できません。すべてのミッションや GPU での動作は未確認です。
 

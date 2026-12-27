@@ -10,9 +10,9 @@
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
-[English](../../README.md) | **[Español](README_es.md)** | [Français](README_fr.md) | [日本語](README_ja.md) | [简体中文](README_zh-Hans.md)
+[English](../../README.md) | [Deutsch](README_de.md) | **[Español](README_es.md)** | [Français](README_fr.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [Português](README_pt.md) | [Русский](README_ru.md) | [简体中文](README_zh-Hans.md) | [繁體中文](README_zh-Hant.md)
 
-<img src="../startup.png" alt="Pantalla de carga de Six-Guns" width="49%"> <img src="../ride.png" alt="Paseo a caballo" width="49%">
+<img src="../startup.jpg" alt="Pantalla de carga de Six-Guns" width="49%"> <img src="../ride.jpg" alt="Paseo a caballo" width="49%">
 
 </div>
 
@@ -70,7 +70,7 @@ Ejecuta este comando en PowerShell desde la carpeta del EXE. El código `0` indi
 
 ## 🌐 Idiomas
 
-El juego recuerda tu idioma y usa sus fuentes originales. Los menús **Display** y **Graphics** siempre están en inglés. Si eliges inglés, chino simplificado o chino tradicional, las indicaciones del teclado y el ratón aparecen en inglés. Los textos de la historia y las misiones se mantienen en el idioma elegido.
+El juego recuerda tu idioma y usa las fuentes originales. En todos los idiomas, los menús **Display** y **Graphics** y las indicaciones de teclado y ratón de la versión para PC aparecen en inglés. Los textos de la historia y las misiones se mantienen en el idioma elegido.
 
 ## 💾 Partidas y ajustes
 
@@ -115,7 +115,7 @@ Para ejecutar las [pruebas del traductor](../../tests) sin los archivos del jueg
 
 ## 🧩 Compatibilidad
 
-La versión 1.1.0 corrige los huecos en los bordes de los cuadros de diálogo y alinea los botones inferiores de los menús de ajustes. El traductor ARM64 ahora resuelve con mayor precisión los casos límite de las operaciones aritméticas y comprueba más destinos de salto.
+El traductor ARM64 ahora resuelve con mayor precisión los casos límite de las operaciones aritméticas y comprueba más destinos de salto.
 
 Esta versión solo admite 2.9.9a. La tienda modifica la partida local. Los servicios en línea no están disponibles. Quedan misiones y configuraciones gráficas por probar.
 

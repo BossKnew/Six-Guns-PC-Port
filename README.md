@@ -10,9 +10,9 @@
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](LICENSE)
 
-**[English](README.md)** | [Español](docs/readme/README_es.md) | [Français](docs/readme/README_fr.md) | [日本語](docs/readme/README_ja.md) | [简体中文](docs/readme/README_zh-Hans.md)
+**[English](README.md)** | [Deutsch](docs/readme/README_de.md) | [Español](docs/readme/README_es.md) | [Français](docs/readme/README_fr.md) | [日本語](docs/readme/README_ja.md) | [한국어](docs/readme/README_ko.md) | [Português](docs/readme/README_pt.md) | [Русский](docs/readme/README_ru.md) | [简体中文](docs/readme/README_zh-Hans.md) | [繁體中文](docs/readme/README_zh-Hant.md)
 
-<img src="docs/startup.png" alt="Six-Guns loading screen" width="49%"> <img src="docs/ride.png" alt="Riding on horseback" width="49%">
+<img src="docs/startup.jpg" alt="Six-Guns loading screen" width="49%"> <img src="docs/ride.jpg" alt="Riding on horseback" width="49%">
 
 </div>
 
@@ -70,7 +70,7 @@ Run this in PowerShell beside the EXE. Exit code `0` means all three files passe
 
 ## 🌐 Languages
 
-The game remembers your language and uses its original fonts. The PC menus **Display** and **Graphics** always use English. If you select English, Simplified Chinese or Traditional Chinese, the game shows keyboard and mouse prompts in English. Story and quest text remains in your chosen language.
+The game remembers your language and uses its original fonts. For all languages, the PC port uses English for the **Display** and **Graphics** menus and any keyboard and mouse prompts it adds. Story and quest text stays in your chosen language.
 
 ## 💾 Saves and settings
 
@@ -115,7 +115,7 @@ To run the [translator tests](tests) without game files, open an x64 Developer P
 
 ## 🧩 Compatibility
 
-Version 1.1.0 fixes gaps in dialog borders and aligns the buttons at the bottom of the settings pages. The ARM64 translator now handles arithmetic edge cases more accurately and checks more branch targets.
+The ARM64 translator now handles arithmetic edge cases more accurately and checks more branch targets.
 
 This port targets 2.9.9a. Store changes affect the local save only. Online services are unavailable. Testing has not covered every mission or GPU.
 

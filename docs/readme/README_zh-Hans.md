@@ -10,9 +10,9 @@
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
-[English](../../README.md) | [Español](README_es.md) | [Français](README_fr.md) | [日本語](README_ja.md) | **[简体中文](README_zh-Hans.md)**
+[English](../../README.md) | [Deutsch](README_de.md) | [Español](README_es.md) | [Français](README_fr.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [Português](README_pt.md) | [Русский](README_ru.md) | **[简体中文](README_zh-Hans.md)** | [繁體中文](README_zh-Hant.md)
 
-<img src="../startup.png" alt="六发左轮加载画面" width="49%"> <img src="../ride.png" alt="骑马探索西部荒野" width="49%">
+<img src="../startup.jpg" alt="六发左轮加载画面" width="49%"> <img src="../ride.jpg" alt="骑马探索西部荒野" width="49%">
 
 </div>
 
@@ -40,7 +40,7 @@
 1. 将 ZIP 完整解压到可写目录。请保留 `SixGuns-PC.exe` 同目录下的 DLL。
 2. 把原版 `.apk` 放进 `GameFiles` 文件夹。
 3. 解压数据包的外层压缩文件，将得到的 **main 和 patch 两个 `.obb` 文件** 都放入 `GameFiles`。不要继续解压 OBB。
-4. 双击 `SixGuns-PC.exe`。程序会自动搜索所有子目录，支持多层嵌套、中文等非英文路径。三个文件可以分开放置，请保留扩展名，之后每次启动都需要这些文件。
+4. 双击 `SixGuns-PC.exe`。程序会自动搜索所有子目录，支持多层嵌套和多语言路径。三个文件可以分开放置，请保留扩展名，之后每次启动都需要这些文件。
 
 ```text
 SixGuns-PC.exe
@@ -70,7 +70,7 @@ GameFiles/
 
 ## 🌐 语言
 
-游戏会记住所选语言，使用原版字库。PC 版新增的 **Display**（显示）和 **Graphics**（图形）菜单始终使用英文。选择英文、简体中文或繁体中文时，键鼠教程和操作提示统一显示英文，剧情、任务和对白保留所选语言。
+游戏会记住所选语言并使用原版字库。所有语言下，PC 版新增的 **Display**（显示）和 **Graphics**（图形）菜单以及键鼠操作提示均以英文显示。剧情、任务和对白仍使用所选语言。
 
 ## 💾 存档与设置
 
@@ -115,7 +115,7 @@ python -m pip install -r tools/requirements-aot.txt
 
 ## 🧩 兼容性
 
-v1.1.0 修复了对话框边框缺口和设置页底部按钮错位的问题。ARM64 转译器也修正了部分算术运算的边界情况，并扩大了分支目标的检查范围。
+ARM64 转译器能更准确地处理算术运算的边界情况，并检查更多分支目标。
 
 仅适配 2.9.9a。商店操作只影响本地存档，在线服务不可用。尚未验证所有任务和显卡组合。
 
