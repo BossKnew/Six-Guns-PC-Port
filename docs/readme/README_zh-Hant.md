@@ -38,9 +38,9 @@
 **v1.1.0** · [Windows x64 免安裝版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [從原始碼建置](#build)
 
 1. 將 ZIP 完整解壓縮到具有寫入權限的資料夾。請將 DLL 檔案和 `SixGuns-PC.exe` 放在同一個資料夾。
-2. 將原版的 `.apk` 檔案放入 `GameFiles` 資料夾。
-3. 解開資料包的外層壓縮檔，將 **main 和 patch 兩個 `.obb` 檔案** 都放入 `GameFiles`。請勿再解壓縮 OBB 檔案。
-4. 按兩下 `SixGuns-PC.exe` 啟動遊戲。程式會自動搜尋所有子資料夾，支援多層資料夾及各種語言的路徑。三個檔案可分開存放，請保留副檔名。每次啟動都需要這些檔案。
+2. 將任意相容的 Six-Guns 2.9.9a `.apk`（內含相符的 ARM64 `libAndroid.so`）放入 `GameFiles` 資料夾。不再要求 APK 簽章與整包 SHA-256 驗證。
+3. 將 **main（`main.29431`）和 patch（`patch.29523`）兩個完整的 `.obb` 檔案** 放入 `GameFiles`——或直接使用內嵌 OBB 資料（完整 `.obb` 或分卷）的 `.apk`。若單一 `.apk` 已同時內嵌相容的 2.9.9a APK 與 OBB，無需額外放入 `.obb`；也可將含內嵌 OBB 的 `.apk` 與獨立的相容 `.apk` 搭配使用。
+4. 按兩下 `SixGuns-PC.exe` 啟動遊戲。請保留檔案原位及 `.apk`/`.obb` 副檔名。程式會自動遞迴搜尋 `GameFiles` 下的所有子資料夾，支援多層巢狀、非英文路徑與分開存放（不支援符號連結或目錄聯結）。
 
 ```text
 SixGuns-PC.exe
@@ -49,12 +49,16 @@ GameFiles/
 └── 資料檔/Android/obb/com.gameloft.android.ANMP.GloftSXHM/
     ├── main.29431.com.gameloft.android.ANMP.GloftSXHM.obb
     └── patch.29523.com.gameloft.android.ANMP.GloftSXHM.obb
+
+# 或使用內嵌 OBB 的 APK（若同時內嵌相容 2.9.9a APK 則只需單檔，否則搭配相容 APK 使用）：
+GameFiles/
+└── 整合包/Six-Guns.apk
 ```
 
 <details>
 <summary>驗證遊戲檔案</summary>
 
-在執行檔所在的資料夾開啟 PowerShell，執行以下命令。傳回 `0` 表示三個檔案都通過驗證。若傳回 `2`，請核對版本、檔案大小及雜湊值。
+在執行檔所在的資料夾開啟 PowerShell，執行以下命令。傳回 `0` 表示 APK 與兩個 OBB（獨立或內嵌）都通過驗證。若傳回 `2`，請核對 APK 內是否含相符的 ARM64 `libAndroid.so` 及兩個 OBB 的雜湊值。不再檢查 APK 簽章與整包 SHA-256。
 
 ```powershell
 (Start-Process .\SixGuns-PC.exe -ArgumentList '--verify-files' -Wait -PassThru).ExitCode
@@ -62,9 +66,9 @@ GameFiles/
 
 | 檔案 | SHA-256 |
 | --- | --- |
-| APK | `224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37` |
-| main.29431 | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
-| patch.29523 | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
+| `lib/arm64-v8a/libAndroid.so`（APK 內） | `502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e` |
+| `main.29431` | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
+| `patch.29523` | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
 
 </details>
 

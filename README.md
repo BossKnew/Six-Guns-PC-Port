@@ -38,9 +38,9 @@
 **v1.1.0** · [Windows x64 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Build from source](#build)
 
 1. Extract the entire ZIP into a writable folder. Keep the DLLs beside `SixGuns-PC.exe`.
-2. Put the original `.apk` under `GameFiles`.
-3. Unpack the outer data archive and put **both** `.obb` files (main and patch) under `GameFiles`. Leave the OBB files intact.
-4. Run `SixGuns-PC.exe`. Keep all three files in place. Subfolders can be nested, have non-English names or differ between files. Keep the file extensions.
+2. Put any compatible Six-Guns 2.9.9a `.apk` (containing the matching ARM64 `libAndroid.so`) under `GameFiles`. APK signature and whole-APK SHA-256 checks are not required.
+3. Put **both** `.obb` files (`main.29431` and `patch.29523`, intact) under `GameFiles`—or use an `.apk` that embeds the OBB data (direct `.obb` entries or split OBB parts). If a single `.apk` embeds both a compatible 2.9.9a APK and the OBBs, no separate `.obb` files are needed; an APK with embedded OBBs can also be paired with a compatible standalone `.apk`.
+4. Run `SixGuns-PC.exe`. Keep the game files in place. Subfolders under `GameFiles` can be nested, have non-English names or differ between files. Keep the `.apk`/`.obb` extensions (do not use symlinks or junctions).
 
 ```text
 SixGuns-PC.exe
@@ -49,12 +49,16 @@ GameFiles/
 └── Data/Android/obb/com.gameloft.android.ANMP.GloftSXHM/
     ├── main.29431.com.gameloft.android.ANMP.GloftSXHM.obb
     └── patch.29523.com.gameloft.android.ANMP.GloftSXHM.obb
+
+# Or with an APK that embeds the OBB data (alone if it also embeds a compatible 2.9.9a APK, or paired with one):
+GameFiles/
+└── Bundle/Six-Guns.apk
 ```
 
 <details>
 <summary>Verify your files</summary>
 
-Run this in PowerShell beside the EXE. Exit code `0` means all three files passed. For `2`, check the version, file sizes and hashes.
+Run this in PowerShell beside the EXE. Exit code `0` means the APK and both OBBs (standalone or embedded) passed. For `2`, check that the APK contains the matching ARM64 `libAndroid.so` and both OBB hashes match. Whole-APK SHA-256 and APK signatures are not checked.
 
 ```powershell
 (Start-Process .\SixGuns-PC.exe -ArgumentList '--verify-files' -Wait -PassThru).ExitCode
@@ -62,9 +66,9 @@ Run this in PowerShell beside the EXE. Exit code `0` means all three files passe
 
 | File | SHA-256 |
 | --- | --- |
-| APK | `224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37` |
-| main.29431 | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
-| patch.29523 | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
+| `lib/arm64-v8a/libAndroid.so` (inside APK) | `502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e` |
+| `main.29431` | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
+| `patch.29523` | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
 
 </details>
 

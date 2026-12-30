@@ -38,9 +38,9 @@
 **v1.1.0** · [Windows x64용 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [소스에서 빌드](#build)
 
 1. 쓰기 권한이 있는 폴더에 ZIP 파일 전체를 압축 해제하세요. DLL 파일은 `SixGuns-PC.exe`와 같은 폴더에 두세요.
-2. 원본 `.apk` 파일을 `GameFiles` 폴더에 넣으세요.
-3. 데이터를 담은 바깥쪽 압축 파일만 풀고 **`.obb` 파일 2개**(main과 patch)를 모두 `GameFiles`에 넣으세요. OBB 파일 자체는 압축을 풀지 마세요.
-4. `SixGuns-PC.exe`를 실행하세요. 실행할 때마다 세 파일이 모두 필요하므로 위치와 확장자를 유지하세요. 서로 다른 하위 폴더에 넣어도 되며, 여러 단계의 하위 폴더와 다양한 언어의 폴더 이름을 지원합니다.
+2. 일치하는 ARM64 `libAndroid.so`가 포함된 호환 Six-Guns 2.9.9a `.apk` 파일을 `GameFiles` 폴더에 넣으세요. APK 서명과 전체 APK의 SHA-256 검사는 필요하지 않습니다.
+3. 압축을 풀지 않은 **`.obb` 파일 2개**(`main.29431`, `patch.29523`)를 모두 `GameFiles`에 넣거나, OBB 데이터(직접 `.obb` 항목 또는 분할 OBB 파트)가 내장된 `.apk`를 사용하세요. 단일 `.apk` 안에 호환 2.9.9a APK와 OBB가 모두 들어 있으면 별도의 `.obb` 파일이 필요 없으며, OBB 내장 APK를 호환 단독 `.apk`와 함께 둘 수도 있습니다.
+4. `SixGuns-PC.exe`를 실행하세요. 게임 파일은 그대로 두고 `.apk`/`.obb` 확장자를 유지하세요. `GameFiles` 아래의 여러 단계 하위 폴더, 다양한 언어의 폴더 이름, 서로 다른 위치를 자동으로 검색합니다(심볼릭 링크 및 정션 제외).
 
 ```text
 SixGuns-PC.exe
@@ -49,12 +49,16 @@ GameFiles/
 └── 데이터/Android/obb/com.gameloft.android.ANMP.GloftSXHM/
     ├── main.29431.com.gameloft.android.ANMP.GloftSXHM.obb
     └── patch.29523.com.gameloft.android.ANMP.GloftSXHM.obb
+
+# 또는 OBB가 내장된 APK 사용 시(호환 2.9.9a APK도 내장된 경우 단독, 그렇지 않으면 함께 배치):
+GameFiles/
+└── 패키지/Six-Guns.apk
 ```
 
 <details>
 <summary>게임 파일 확인</summary>
 
-실행 파일이 있는 폴더에서 PowerShell을 열고 아래 명령을 실행하세요. 종료 코드가 `0`이면 세 파일이 모두 검사를 통과한 것입니다. `2`이면 버전, 파일 크기, 해시를 확인하세요.
+실행 파일이 있는 폴더에서 PowerShell을 열고 아래 명령을 실행하세요. 종료 코드가 `0`이면 APK와 두 OBB(독립 또는 내장)가 모두 검사를 통과한 것입니다. `2`이면 APK에 일치하는 ARM64 `libAndroid.so`가 있는지와 두 OBB 해시가 일치하는지 확인하세요. APK 서명과 전체 APK SHA-256은 검사하지 않습니다.
 
 ```powershell
 (Start-Process .\SixGuns-PC.exe -ArgumentList '--verify-files' -Wait -PassThru).ExitCode
@@ -62,9 +66,9 @@ GameFiles/
 
 | 파일 | SHA-256 |
 | --- | --- |
-| APK | `224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37` |
-| main.29431 | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
-| patch.29523 | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
+| `lib/arm64-v8a/libAndroid.so` (APK 내부) | `502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e` |
+| `main.29431` | `07ea412d5fed53c1050031e7f5b491d36539cf509a0eb29012b05403da502212` |
+| `patch.29523` | `9480370d7c9caad7500fbc3c3bb5a308e05d6cc89f25fb6929b3fe3aa3cfc7a8` |
 
 </details>
 
