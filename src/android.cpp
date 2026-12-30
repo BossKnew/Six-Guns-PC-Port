@@ -1164,9 +1164,8 @@ u64 Android::jni(unsigned slot) {
             "android/app/ActivityThread","android/content/Context","java/nio/ByteBuffer","android/os/Build",
             "android/content/Intent","android/os/Bundle","android/media/AudioTrack","android/os/Build$VERSION",
             "java/lang/ClassLoader"};
-        if(std::ranges::find(supported,key)==std::end(supported) &&
-           !(classes1 && classes1->contains(key)) && !(classes2 && classes2->contains(key))) {
-            if(key.starts_with("com/gameloft/") && classes1 && classes2) {
+        if(std::ranges::find(supported,key)==std::end(supported) && !dexFor(key)) {
+            if(key.starts_with("com/gameloft/") && !dexFiles.empty()) {
                 pendingException=std::make_shared<Object>(Object{"java/lang/NoClassDefFoundError",key});
                 std::cout<<"JNI_EXCEPTION "<<pendingException->kind<<" "<<key<<"\n";
                 return 0;
@@ -1355,16 +1354,18 @@ Bytes Android::nativeBytes(const string& name) const {
     return {reinterpret_cast<const u8*>(code.data()),code.size()};
 }
 void Android::startDirect(const Zip& apk,const ExpansionSet& files) {
-    require(!assets && !apk.contains("classes3.dex"),"incorrect direct APK profile");
+    require(!assets,"incorrect direct APK profile");
     assets=&apk;
     achievementIds=apk.achievementStrings();
-    classes1.emplace(apk.deflated("classes.dex"));
-    classes2.emplace(apk.deflated("classes2.dex"));
+    dexFiles.clear();
+    dexFiles.emplace_back(apk.readFile("classes.dex"));
+    for(unsigned i=2;apk.contains(format("classes{}.dex",i));++i)
+        dexFiles.emplace_back(apk.readFile(format("classes{}.dex",i)));
     for(string lib:{"libAndroid.so","libgenerator.so"})
-        directLibs[lib]=apk.deflated("lib/arm64-v8a/"+lib);
+        directLibs[lib]=apk.readFile("lib/arm64-v8a/"+lib);
     const auto image=nativeBytes("libAndroid.so");
-    require(sha256(image)=="502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e","direct native hash");
-    std::cout<<"DIRECT package="<<pkg<<" dex=2 entry=Game bootstrap=none\n";
+    require(sha256(image)==androidImageHash,"direct native hash");
+    std::cout<<"DIRECT package="<<pkg<<" dex="<<dexFiles.size()<<" entry=Game bootstrap=none\n";
     // The guest sees only the two pinned byte ranges, never the host directory.
     auto mount=[&](string_view name,Bytes bytes) {
         auto path=obbDir+"/"+string(name);

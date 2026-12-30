@@ -7,8 +7,8 @@ class Package {
     const u8* view=nullptr;
     size_t size=0;
 public:
-    enum class Profile {Direct,MainObb,PatchObb};
-    explicit Package(const std::filesystem::path& path, Profile profile=Profile::Direct);
+    enum class Profile {Apk,MainObb,PatchObb};
+    explicit Package(const std::filesystem::path& path, Profile profile=Profile::Apk);
     Package(const Package&)=delete;
     Package& operator=(const Package&)=delete;
     ~Package();
@@ -25,9 +25,12 @@ public:
     Bytes raw() const { return data; }
     bool contains(string_view name) const { return members.contains(name); }
     const auto& paths() const { return ordered; }
-    bool compressed(const string& name) const { return members.at(name).method==8; }
+    bool compressed(string_view name) const;
+    size_t memberSize(string_view name) const;
     Bytes stored(string_view name) const;
-    string deflated(string_view name) const;
+    void readInto(string_view name,std::span<u8> output) const;
+    string readFile(string_view name) const;
+    std::optional<string> signerCertificate() const;
     std::map<string,string,std::less<>> achievementStrings() const;
 };
 struct ExpansionSet {
@@ -37,9 +40,22 @@ struct ExpansionSet {
     void check() const;
 };
 struct GameFiles {
-    std::unique_ptr<Package> apk,main,patch;
+    struct Entry {
+        std::shared_ptr<Package> owner;
+        std::shared_ptr<u8[]> owned;
+        size_t offset=0,size=0;
+        explicit operator bool() const { return size!=0; }
+        Bytes bytes() const;
+    };
+    Entry apk,main,patch;
+    bool bundledApk=false,bundledObb=false;
     static GameFiles open(const std::filesystem::path& root);
-    ExpansionSet expansions() const { return {main->bytes(),patch->bytes()}; }
+    Bytes apkBytes() const { return apk.bytes(); }
+    bool hasBundledApk() const { return bundledApk; }
+    bool hasBundledObb() const { return bundledObb; }
+    ExpansionSet expansions() const { return {main.bytes(),patch.bytes()}; }
 };
 string sha256(Bytes data);
+inline constexpr string_view androidImageHash="502fd831bcd6fe24d7e79f4ef41c3a36c7b6f02515df507c56618b4fd421d08e";
+void verifyCompatibleApk(const Zip& apk);
 }

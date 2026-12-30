@@ -229,7 +229,7 @@ u64 Android::zipCall(const string& sig,const Words& args) {
             const auto stream=newRef({"java/io/InputStream",""});
             if(assets->compressed(name)) {
                 auto& bytes=object(stream).value;
-                bytes=assets->deflated(name);
+                bytes=assets->readFile(name);
                 inputs[stream]={{reinterpret_cast<const u8*>(bytes.data()),bytes.size()},0,id};
             } else {
                 inputs[stream]={assets->stored(name),0,id};

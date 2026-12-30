@@ -1,33 +1,13 @@
 #include "android.hpp"
 #include "platform.hpp"
 #include <windows.h>
-#include <wincrypt.h>
 #include <chrono>
 #include <bit>
 
 namespace sg {
-namespace {
-string signerCertificate(const Zip& assets) {
-    auto encoded=assets.deflated("META-INF/CERT.RSA");
-    CRYPT_DATA_BLOB blob{DWORD(encoded.size()),reinterpret_cast<BYTE*>(encoded.data())};
-    HCERTSTORE store=nullptr;
-    require(CryptQueryObject(CERT_QUERY_OBJECT_BLOB,&blob,CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED,
-        CERT_QUERY_FORMAT_FLAG_BINARY,0,nullptr,nullptr,nullptr,&store,nullptr,nullptr)!=0,"read APK signer");
-    string der;
-    auto cert=CertEnumCertificatesInStore(store,nullptr);
-    if(cert) {
-        der.assign(reinterpret_cast<const char*>(cert->pbCertEncoded),cert->cbCertEncoded);
-        CertFreeCertificateContext(cert);
-    }
-    CertCloseStore(store,0);
-    const string_view pin="2173a248e2b11f9760b9167f398b183c92816cf8fc74afd3c64b22eddf50481c";
-    require(sha256({reinterpret_cast<const u8*>(der.data()),der.size()})==pin,"unexpected package certificate");
-    return der;
-}
-}
 const Dex* Android::dexFor(string_view cls) const {
-    for(auto* dex:{&classes1,&classes2})
-        if(*dex && (*dex)->contains(cls)) return &**dex;
+    for(const auto& dex:dexFiles)
+        if(dex.contains(cls)) return &dex;
     return nullptr;
 }
 
@@ -165,7 +145,10 @@ std::optional<u64> Android::activityApi(const string& sig,const Words& args) {
        obj(1).value==pkg && args.at(2)==64) {
         auto info=newRef({"android/content/pm/PackageInfo",pkg});
         auto chain=newRef({"[Landroid/content/pm/Signature;",""});
-        arrays[chain]={newRef({"android/content/pm/Signature",signerCertificate(*assets)})};
+        if(auto cert=assets->signerCertificate(); cert && !cert->empty())
+            arrays[chain]={newRef({"android/content/pm/Signature",std::move(*cert)})};
+        else
+            arrays[chain]={};
         instanceFields[info]["android/content/pm/PackageInfo.signatures"]=chain;
         return info;
     }
@@ -403,7 +386,7 @@ std::optional<u64> Android::activityApi(const string& sig,const Words& args) {
 }
 
 void Android::lifecycle(u32 width,u32 height) {
-    require(assets && classes1 && classes2 && !screen.game && width && height,"invalid activity state");
+    require(assets && !dexFiles.empty() && !screen.game && width && height,"invalid activity state");
     const string root=gameRoot;
     auto call=[&](const string& sig,Words args=Words{}) {return invokeDex(sig,args,0);};
     auto instance=[&](string type){return newRef({std::move(type),""},true);};

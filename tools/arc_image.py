@@ -9,7 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 ARC = ROOT / "third_party/androidrecomp"
@@ -29,17 +29,41 @@ def write_if_changed(path, data):
     os.replace(f.name, path)
 
 
-def find_apk():
-    for path in (ROOT / "GameFiles").rglob("*.apk"):
-        if path.is_file() and path.stat().st_size == 27866311:
-            if digest(path) == "224f2f7d9e4e3f49ffbc40094747cb85cae798ce2dc95c14e7026c23d8840f37":
-                return path
-    raise FileNotFoundError("Place the original Six-Guns 2.9.9a APK under GameFiles before building.")
+def _extract_image(apk):
+    try:
+        info = apk.getinfo("lib/arm64-v8a/libAndroid.so")
+    except KeyError:
+        return None
+    if info.file_size != 26929496:
+        return None
+    data = apk.read(info)
+    return data if sha256(data).hexdigest() == IMAGE else None
 
 
 def read_image():
-    with ZipFile(find_apk()) as apk:
-        return apk.read("lib/arm64-v8a/libAndroid.so")
+    bundles = []
+    for path in (ROOT / "GameFiles").rglob("*.apk", case_sensitive=False):
+        try:
+            if not path.is_file() or path.is_symlink():
+                continue
+            with ZipFile(path) as apk:
+                data = _extract_image(apk)
+                if data is not None:
+                    return data
+                if "assets/app.png" in apk.namelist():
+                    bundles.append(path)
+        except (OSError, BadZipFile, ValueError):
+            continue
+    for path in bundles:
+        try:
+            with ZipFile(path) as outer:
+                with ZipFile(io.BytesIO(outer.read("assets/app.png"))) as inner:
+                    data = _extract_image(inner)
+                    if data is not None:
+                        return data
+        except (OSError, KeyError, BadZipFile, ValueError):
+            continue
+    raise FileNotFoundError("Place a compatible Six-Guns 2.9.9a APK under GameFiles before building.")
 
 
 def check_image(data):

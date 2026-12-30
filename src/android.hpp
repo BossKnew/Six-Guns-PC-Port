@@ -154,7 +154,7 @@ class Android {
     std::map<string,u64> methods;
     std::map<u64,string> methodNames;
     std::map<u64,std::pair<string,string>> fieldNames;
-    std::optional<Dex> classes1,classes2;
+    std::vector<Dex> dexFiles;
     std::map<string,u64> registered;
     u64 application{},appLoader{};
     u64 mainLooper{};

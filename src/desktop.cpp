@@ -284,9 +284,9 @@ struct Desktop {
         std::unique_ptr<void,decltype(&CloseHandle)> lock(CreateMutexW(nullptr,FALSE,name.c_str()),CloseHandle);
         const auto status=GetLastError();
         require(lock && status!=ERROR_ALREADY_EXISTS,"game profile already open");
-        Zip apk(files.apk->bytes());
+        Zip apk(files.apkBytes());
         const auto expansions=files.expansions();
-        log<<"INPUT standalone apk=1 external_obb=2 read_only=true\n";
+        log<<"INPUT "<<(files.hasBundledApk()?"bundled_apk=1 ":"standalone apk=1 ")<<(files.hasBundledObb()?"bundled_obb=2":"external_obb=2")<<" read_only=true\n";
         logTarget(initial);
         Perf::verbose=false;
         Android host;
@@ -735,7 +735,7 @@ struct Desktop {
         require(std::filesystem::create_directories(session),"session directory");
         log.open(session/L"session.log");
         require(log.good(),"session log");
-        startup.load(files.main->bytes());
+        startup.load(files.expansions().main);
         startTime=GetTickCount64();
         require(CreateWindowExW(0,frameClass,title,windowStyle,area.x,area.y,
             area.w,area.h,nullptr,nullptr,instance,this)!=nullptr,"game window");
