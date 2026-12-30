@@ -6,7 +6,7 @@
 
 **Windows에서 마우스와 키보드로 서부의 황야를 누비세요.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,7 +35,7 @@
 
 ## 📦 설치 방법
 
-**v1.1.0** · [Windows x64용 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [소스에서 빌드](#build)
+**v1.2.0** · [Windows x64용 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [소스에서 빌드](#build)
 
 1. 쓰기 권한이 있는 폴더에 ZIP 파일 전체를 압축 해제하세요. DLL 파일은 `SixGuns-PC.exe`와 같은 폴더에 두세요.
 2. 일치하는 ARM64 `libAndroid.so`가 포함된 호환 Six-Guns 2.9.9a `.apk` 파일을 `GameFiles` 폴더에 넣으세요. APK 서명과 전체 APK의 SHA-256 검사는 필요하지 않습니다.

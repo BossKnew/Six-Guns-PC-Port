@@ -6,7 +6,7 @@
 
 **Parcourez le Far West sous Windows au clavier et à la souris.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,7 +35,7 @@
 
 ## 📦 Installation
 
-**v1.1.0** · [ZIP Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Compiler les sources](#build)
+**v1.2.0** · [ZIP Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Compiler les sources](#build)
 
 1. Extrayez tout le contenu du ZIP dans un dossier accessible en écriture. Laissez les DLL à côté de `SixGuns-PC.exe`.
 2. Placez n’importe quel fichier `.apk` compatible de Six-Guns 2.9.9a (contenant la bibliothèque ARM64 `libAndroid.so` attendue) dans `GameFiles`. La signature de l’APK et le SHA-256 de l’APK entier ne sont plus vérifiés.

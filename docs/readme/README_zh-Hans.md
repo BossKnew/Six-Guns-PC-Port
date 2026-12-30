@@ -6,7 +6,7 @@
 
 **在 Windows 上用键鼠驰骋西部荒野。**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,7 +35,7 @@
 
 ## 📦 安装方法
 
-**v1.1.0** · [Windows x64 便携版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [从源码构建](#build)
+**v1.2.0** · [Windows x64 便携版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [从源码构建](#build)
 
 1. 将 ZIP 完整解压到可写目录。请保留 `SixGuns-PC.exe` 同目录下的 DLL。
 2. 把任意兼容的 Six-Guns 2.9.9a `.apk`（内含匹配的 ARM64 `libAndroid.so`）放进 `GameFiles` 文件夹。不再要求 APK 签名和整包 SHA-256 校验。

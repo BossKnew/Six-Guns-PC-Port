@@ -6,7 +6,7 @@
 
 **Покоряйте Дикий Запад на Windows с мышью и клавиатурой.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,7 +35,7 @@
 
 ## 📦 Установка
 
-**v1.1.0** · [ZIP для Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Сборка из исходного кода](#build)
+**v1.2.0** · [ZIP для Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Сборка из исходного кода](#build)
 
 1. Полностью распакуйте ZIP-архив в папку с правами на запись. Оставьте все DLL в одной папке с `SixGuns-PC.exe`.
 2. Поместите любой совместимый `.apk` от Six-Guns 2.9.9a (с совпадающей ARM64-библиотекой `libAndroid.so`) в папку `GameFiles`. Проверка подписи и SHA-256 всего APK не требуется.

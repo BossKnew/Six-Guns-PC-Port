@@ -6,7 +6,7 @@
 
 **Cavalgue pelo Velho Oeste no Windows com mouse e teclado.**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,7 +35,7 @@
 
 ## 📦 Instalação
 
-**v1.1.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [Compilar a partir do código-fonte](#build)
+**v1.2.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Compilar a partir do código-fonte](#build)
 
 1. Extraia todo o conteúdo do ZIP em uma pasta com permissão de gravação. Mantenha as DLLs na mesma pasta que `SixGuns-PC.exe`.
 2. Coloque qualquer arquivo `.apk` compatível de Six-Guns 2.9.9a (contendo o `libAndroid.so` ARM64 correspondente) em `GameFiles`. Assinatura do APK e SHA-256 do APK inteiro não são exigidos.

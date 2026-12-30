@@ -6,7 +6,7 @@
 
 **Windows でマウスとキーボードを使い、西部の荒野を駆け抜けよう。**
 
-[![PC version](https://img.shields.io/badge/release-v1.1.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.1.0)
+[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -35,7 +35,7 @@
 
 ## 📦 インストール
 
-**v1.1.0** · [Windows x64 版 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.1.0/Six-Guns-PC-1.1.0-Windows-x64.zip) · [ソースからビルド](#build)
+**v1.2.0** · [Windows x64 版 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [ソースからビルド](#build)
 
 1. ZIP 全体を書き込み可能なフォルダーに展開します。DLL は `SixGuns-PC.exe` と同じ場所に置いてください。
 2. 一致する ARM64 版 `libAndroid.so` を含む、互換性のある Six-Guns 2.9.9a の `.apk` を `GameFiles` に入れます。APK の署名や APK 全体の SHA-256 検証は不要です。
