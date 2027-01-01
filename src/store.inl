@@ -131,7 +131,7 @@ bool Android::storeAward(u32 product) {
 u64 Android::storeService(const string& name,Native& k) {
     ++k.calls;
     const auto object=cpu.arg(0);
-    if(profile.empty() || !cpu.linkedImage()) return cpu.forward(k.original);
+    if(running!=mainId || profile.empty() || !cpu.linkedImage()) return cpu.forward(k.original);
     if(name=="native.store.clock") return 1;
     if(name=="native.store.promotion") {
         // The underlying menu stops handling HUD taps as soon as a popup

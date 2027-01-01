@@ -6,7 +6,7 @@
 
 **在 Windows 上用滑鼠和鍵盤馳騁西部荒野。**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - 支援離線遊玩、滑鼠瞄準、鍵盤快速鍵和本機存檔。
 - **離線商店完整保留了線上商店的常用功能**。22 種資源包都能免費領取，也可以啟用 VIP 資格、提升等級及續期。
 - 最高支援 **4K 解析度、60 FPS**。使用相容的顯示卡即可開啟 Intel XeSS 超解析度和 2 倍畫格生成。
+- 透過 **PBR** 材質光照、**線性 HDR** 色調映射、**GTAO** 環境光遮蔽與接觸陰影全面強化畫面表現。
 - 免安裝版 ZIP 已內含必要的圖形函式庫，玩家無須安裝開發工具。
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 安裝方式
 
-**v1.2.0** · [Windows x64 免安裝版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [從原始碼建置](#build)
+**v1.3.0** · [Windows x64 免安裝版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [從原始碼建置](#build)
 
 1. 將 ZIP 完整解壓縮到具有寫入權限的資料夾。請將 DLL 檔案和 `SixGuns-PC.exe` 放在同一個資料夾。
 2. 將任意相容的 Six-Guns 2.9.9a `.apk`（內含相符的 ARM64 `libAndroid.so`）放入 `GameFiles` 資料夾。不再要求 APK 簽章與整包 SHA-256 驗證。
@@ -99,7 +100,7 @@ GameFiles/
 
 按一下主選單的齒輪，選擇 **Display**（顯示）或 **Graphics**（圖形）。**Restore Defaults**（還原預設值）只會重設目前頁面的設定。按一下 **Apply**（套用）或按 Enter 儲存，按 Esc 則會捨棄尚未儲存的變更。
 
-預設為 **1440p、視窗模式、開啟垂直同步、60 FPS**。遊戲邏輯每秒更新 25 次。60 FPS 模式會在支援的場景中進行動作插值。使用畫格生成功能前，請先設為 60 FPS。關閉超解析度後可選用 FXAA 或 SMAA，另支援最高 16 倍非等向性過濾。
+預設為 **1440p、視窗模式、開啟垂直同步、60 FPS**。遊戲邏輯每秒更新 25 次。60 FPS 模式會在支援的場景中進行動作插值。使用畫格生成功能前，請先設為 60 FPS。關閉超解析度時，預設開啟 **SMAA** 反鋸齒與 **16 倍**非等向性過濾（也可切換為 FXAA 或較低倍率）。**Enhanced Shading**（`PBR + HDR`，預設開啟）啟用微表面 PBR 光照、還原角色／武器法線貼圖與 FP16 HDR 色調映射；**Enhanced Shadows**（`On` / `Off`，預設開啟）啟用 GTAO 環境光遮蔽與螢幕空間接觸陰影。
 
 <a name="build"></a>
 

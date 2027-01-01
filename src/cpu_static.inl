@@ -151,13 +151,15 @@ u64 Cpu::call(u64 pc,std::initializer_list<u64> args) {
         Context parent;
         ~Restore() {
             cpu.active=prior;
-            if(parent) cpu.state=*parent;
+            if(parent) {cpu.state=*parent;cpu.state.width=0;}
             --cpu.depth;
             cpu.forwardPc=0;
             cpu.reschedule=cpu.retryImport=cpu.finishing=false;
             if(cpu.instrumentCore && !cpu.depth) cpu.executingOn.store(-1,std::memory_order_relaxed);
         }
     } restore{*this,active,depth?Context{state}:std::nullopt};
+    const u64 owner=currentTask?*currentTask:0;
+    callOwners[depth]=owner;
     ++depth;active=&checkpoints;
     auto& r=state.cpu;
     std::copy(args.begin(),args.end(),r.x);
@@ -175,7 +177,9 @@ u64 Cpu::call(u64 pc,std::initializer_list<u64> args) {
                 throw Unsupported(format("static timeout PC={:#x} LR={:#x}",r.pc,r.x[30]));
         }
         if(r.pc==stop) {
-            if(scheduling && depth==1 && onSlice(true)) {state.fuel=quantum;calls=0;continue;}
+            const bool workerExit=currentTask?(*currentTask!=owner):(depth==1);
+            if(scheduling && workerExit && onSlice && onSlice(true)) {state.fuel=quantum;calls=0;continue;}
+            require(!currentTask || *currentTask==owner,"unexpected guest task at return");
             require(r.sp==sp,"static guest stack imbalance");
             if(restore.parent) lastScalar=r.q[0].u32[0];
             return r.x[0];
@@ -230,7 +234,7 @@ u64 Cpu::call(u64 pc,std::initializer_list<u64> args) {
         if(reschedule || finishing || calls>=256 || state.fuel<=0) {
             const bool exited=finishing;
             reschedule=finishing=false;
-            if(scheduling && depth==1) onSlice(exited);
+            if(scheduling && onSlice) onSlice(exited);
             state.fuel=quantum;calls=0;
         }
     }

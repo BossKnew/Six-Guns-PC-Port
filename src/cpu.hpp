@@ -67,6 +67,7 @@ class Cpu {
     u64 generation=0,forwardPc=0;
     u8* access(u64,u64,u32) const;
     unsigned depth{};
+    std::array<u64,12> callOwners{};
     static constexpr u64 stack=0x78000000, stop=0x7ffe0000;
 public:
     static constexpr u64 tls=0x71000000, gates=0x72000000, gateSize=0x40000;
@@ -81,7 +82,19 @@ public:
     std::function<bool(bool)> onSlice;
     std::function<bool()> cancelled;
     bool scheduling=false;
-    bool canPark() const {return scheduling && depth==1 && onSlice;}
+    const u64* currentTask=nullptr;
+    bool canPark() const {return scheduling && depth>=1 && onSlice;}
+    unsigned callDepth() const {return depth;}
+    u64 activeOwner() const {return depth?callOwners[depth-1]:0;}
+    bool isPinnedBelow(u64 tid) const {
+        if(depth<=1 || tid==callOwners[depth-1]) return false;
+        for(unsigned i=0;i+1<depth;++i) if(callOwners[i]==tid) return true;
+        return false;
+    }
+    bool ownsCall(u64 tid) const {
+        for(unsigned i=0;i<depth;++i) if(callOwners[i]==tid) return true;
+        return false;
+    }
     // Optional concurrency probe, shared by two independent engines.
     std::atomic<int> executingOn{-1};
     const std::atomic<int>* peer=nullptr;

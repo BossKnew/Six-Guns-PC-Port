@@ -33,6 +33,7 @@ Android::Android() {
     imports.emplace("strcmp",ascii+20*sizeof(u32));
     addFree(heap,capacity);
     tasks.try_emplace(mainId).first->second.started=true;
+    cpu.currentTask=&running;
     cpu.onSlice=[this](bool done){return schedule(done);};
     cpu.onImport=[this](u64 addr){return dispatch(addr);};
 }

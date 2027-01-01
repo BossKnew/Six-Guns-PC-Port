@@ -94,8 +94,38 @@ struct Graphics::State {
     bool renderTemporal();
     bool filterDone=false,geometry=false;
     bool spatialAA() const {return !xe.sr && settings.aa!=AntiAliasing::Off;}
+    bool worldEnhancement() const {return settings.enhancedShading || settings.enhancedShadows;}
     u64 aaScenes=0,aaUi=0;
     void displayPass();
+    struct Enhance {
+        ComPtr<ID3D12RootSignature> root;
+        std::array<ComPtr<ID3D12PipelineState>,4> pipeline;
+        ComPtr<ID3D12Resource> hdrColor,linearDepth,viewNormal,aoRaw,aoTemp,aoFinal,outColor;
+        ComPtr<ID3D12Resource> dummyF,dummyN,dummyRG,dummyRgba,dummySrvF,dummySrvN,dummySrvRG;
+        ComPtr<ID3D12DescriptorHeap> hdrRtvHeap;
+        D3D12_CPU_DESCRIPTOR_HANDLE hdrRtv{};
+        u32 w=0,h=0;
+        xefg_swapchain_frame_constant_data_t lastCam{};
+        std::array<float,3> lastLightDir{0.35f,0.72f,0.60f};
+        bool hasLastCam=false;
+        void releaseTargets() {
+            hdrColor.Reset();linearDepth.Reset();viewNormal.Reset();
+            aoRaw.Reset();aoTemp.Reset();aoFinal.Reset();outColor.Reset();
+            dummyF.Reset();dummyN.Reset();dummyRG.Reset();dummyRgba.Reset();
+            dummySrvF.Reset();dummySrvN.Reset();dummySrvRG.Reset();
+            hdrRtvHeap.Reset();hdrRtv={};w=h=0;
+            hasLastCam=false;
+        }
+    } enhance;
+    void prepareEnhance();
+    void ensureEnhanceTargets(u32 w,u32 h);
+    void enhancePass(ID3D12Resource* srcColor,D3D12_RESOURCE_STATES srcState,
+                     ID3D12Resource* srcDepth,D3D12_RESOURCE_STATES srcDepthState,
+                     ID3D12Resource* dstColor,D3D12_RESOURCE_STATES dstState,
+                     u32 w,u32 h,
+                     const xefg_swapchain_frame_constant_data_t* cam,
+                     const std::array<float,3>& lightDir,
+                     bool hdrInput,bool useTonemap,bool enhancedShadows);
     ComPtr<IDXGISwapChain3> swapChain;
     std::array<ComPtr<ID3D12Resource>,2> back;
     DisplaySettings settings;
@@ -394,7 +424,7 @@ struct Graphics::State {
         D3D12_RESOURCE_DESC res{};
         res.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D;
         res.Width=width;res.Height=height;res.DepthOrArraySize=1;res.MipLevels=1;res.SampleDesc.Count=1;
-        res.Format=depthOnly?DXGI_FORMAT_D32_FLOAT:DXGI_FORMAT_R8G8B8A8_UNORM;
+        res.Format=depthOnly?DXGI_FORMAT_R32_TYPELESS:DXGI_FORMAT_R8G8B8A8_UNORM;
         res.Flags=depthOnly?D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL:D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
         auto& resource=depthOnly?depth:color;
         auto state=depthOnly?D3D12_RESOURCE_STATE_DEPTH_WRITE:D3D12_RESOURCE_STATE_RENDER_TARGET;
@@ -406,8 +436,12 @@ struct Graphics::State {
         auto& table=depthOnly?dsv:rtv;
         checked(device->CreateDescriptorHeap(&views,IID_PPV_ARGS(&table)),"view heap");
         auto handle=table->GetCPUDescriptorHandleForHeapStart();
-        if(depthOnly) device->CreateDepthStencilView(resource.Get(),nullptr,handle);
-        else device->CreateRenderTargetView(resource.Get(),nullptr,handle);
+        if(depthOnly) {
+            D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+            dsvDesc.Format=DXGI_FORMAT_D32_FLOAT;
+            dsvDesc.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
+            device->CreateDepthStencilView(resource.Get(),&dsvDesc,handle);
+        } else device->CreateRenderTargetView(resource.Get(),nullptr,handle);
     }
 
     Batch& batch() {return batches[serial%batches.size()];}
@@ -633,6 +667,10 @@ Graphics::Graphics(u32 width,u32 height):gpu(std::make_unique<State>()) {
     s.width=width;s.height=height;
     s.logicalHeight=height;
     s.settings.height=int(height);
+    s.settings.anisotropy=1;
+    s.settings.aa=AntiAliasing::Off;
+    s.settings.enhancedShading=false;
+    s.settings.enhancedShadows=false;
     s.viewport={0,0,float(width),float(height),0,1};
     s.scissor={0,0,LONG(width),LONG(height)};
     s.initDevice();
@@ -684,6 +722,7 @@ Graphics::~Graphics() {
 }
 
 #include "targets.inl"
+#include "enhance.inl"
 #include "xess_render.inl"
 #include "motion_render.inl"
 #include "shaders.inl"
@@ -717,11 +756,13 @@ void Graphics::configure(const DisplaySettings& settings,u64 scene,GraphicsMenu*
     s.limiter.reset();
     const bool resize=s.height!=u32(settings.height);
     const bool changeSR=resize || s.settings.xess!=settings.xess || (xe.sr && !xe.canSR);
+    const bool changeEnh=resize || s.settings.enhancedShading!=settings.enhancedShading || s.settings.enhancedShadows!=settings.enhancedShadows;
     const bool wantFG=settings.xessFg && settings.fps==60 && xe.canFG;
     if((bool(xe.fg)!=wantFG || (xe.fg && resize)) && s.swapChain) s.releaseChain();
-    if(changeSR || s.settings.xessFg!=settings.xessFg || failed) {
+    if(changeSR || changeEnh || s.settings.xessFg!=settings.xessFg || failed) {
         s.submit(true);
         s.temporal.release();
+        if(changeEnh) s.enhance.releaseTargets();
         if(changeSR) {
             xe.destroySR();
             if(settings.xess && xe.canSR && !xe.initSR(s.device.Get(),settings.width(),settings.height,settings.xess)) {

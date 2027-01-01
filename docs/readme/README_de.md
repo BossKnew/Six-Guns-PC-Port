@@ -6,7 +6,7 @@
 
 **Reite unter Windows mit Maus und Tastatur durch den Wilden Westen.**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - Spiele offline mit Maussteuerung zum Zielen, Tastaturkürzeln und lokalem Spielstand.
 - Der **Offline-Shop** bietet alle regulären Funktionen des Online-Shops. Du erhältst alle 22 Ressourcenpakete kostenlos und kannst deinen VIP-Status aktivieren, erhöhen und verlängern.
 - Spiele mit bis zu **4K und 60 FPS**. Auf unterstützten Grafikkarten kannst du Intel XeSS Super Resolution und die 2×-Framegenerierung aktivieren.
+- Verbesserte Grafik mit **PBR**-Shading, **linearem HDR**-Tone-Mapping, **GTAO**-Umgebungsverdeckung und Kontaktschatten.
 - Die portable Version enthält alle nötigen Grafikbibliotheken. Zum Spielen brauchst du keine Entwicklungswerkzeuge.
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 Installation
 
-**v1.2.0** · [ZIP für Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Aus dem Quellcode kompilieren](#build)
+**v1.3.0** · [ZIP für Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [Aus dem Quellcode kompilieren](#build)
 
 1. Entpacke das gesamte ZIP-Archiv in einen Ordner mit Schreibzugriff. Lass die DLLs im selben Ordner wie `SixGuns-PC.exe`.
 2. Lege eine beliebige kompatible `.apk`-Datei von Six-Guns 2.9.9a (mit der passenden ARM64-`libAndroid.so`) unter `GameFiles` ab. APK-Signatur und SHA-256 der gesamten APK werden nicht geprüft.
@@ -99,7 +100,7 @@ Schließe das Spiel vor dem Update und sichere `offline.sav` (Spielstand) und `g
 
 Klicke im Hauptmenü auf das Zahnrad und wähle **Display** oder **Graphics**. **Restore Defaults** setzt nur die aktuelle Seite zurück. Klicke zum Speichern auf **Apply** oder drücke die Eingabetaste. Esc verwirft ungespeicherte Änderungen.
 
-Standardmäßig läuft das Spiel mit **1440p im Fenstermodus, aktiviertem VSync und 60 FPS**. Die Simulation läuft mit 25 Hz. Bei 60 FPS interpoliert das Spiel Bewegungen in unterstützten Szenen. Die Framegenerierung setzt 60 FPS voraus. Bei ausgeschaltetem Upscaling kannst du FXAA oder SMAA wählen. Die anisotrope Filterung lässt sich auf bis zu 16× einstellen.
+Standardmäßig läuft das Spiel mit **1440p im Fenstermodus, aktiviertem VSync und 60 FPS**. Die Simulation läuft mit 25 Hz. Bei 60 FPS interpoliert das Spiel Bewegungen in unterstützten Szenen. Die Framegenerierung setzt 60 FPS voraus. Bei ausgeschaltetem Upscaling sind **SMAA** und **16×** anisotrope Filterung standardmäßig aktiviert (FXAA und niedrigere Stufen sind ebenfalls verfügbar). **Enhanced Shading** (`PBR + HDR`, standardmäßig an) aktiviert Mikrofacetten-PBR-Beleuchtung, wiederhergestellte Normal-Maps und eine FP16-HDR-Filmic-Tone-Mapping-Pipeline; **Enhanced Shadows** (`On` / `Off`, standardmäßig an) aktiviert GTAO und Screen-Space-Kontaktschatten.
 
 <a name="build"></a>
 

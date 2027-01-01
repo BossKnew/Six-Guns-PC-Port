@@ -265,6 +265,7 @@ class Android {
     u64 invoke(const string&);
     struct Mutex { unsigned type; unsigned depth; u64 owner=0; };
     std::unordered_map<u64,Mutex> mutexes;
+    std::unordered_map<u64,u64> onceOwners;
     std::map<u32,u64> tlsDestructors;
     enum class Wait { Ready,Mutex,Join,Event,Condition,Sleep,Stopped,Decode };
     struct Task {
@@ -332,6 +333,7 @@ public:
         bool cinematicScene() const {
             return play && state==0x319045f0 && cinema && !sub && !menu && !paused && !dialog && !tutorial && !shopping;
         }
+        bool motionScene() const {return world() || pcWorld() || cinematicScene();}
         string describe() const {
             return format("state={:x} menu={:x} sub={} play={} cinema={} tutorial={} pad={} rotate={} menus={} paused={} dialog={} done={} reward={:x} tip={} depth={}",
                 state,menu,sub,play,cinema,tutorial,pad,rotate,menus,paused,dialog,complete,reward,int(tip),depth);

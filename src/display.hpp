@@ -8,14 +8,16 @@ struct DisplaySettings {
     static constexpr std::array heights{720,900,1080,1440,2160};
     static constexpr std::array filters{1,2,4,8,16};
     static constexpr std::array aaModes{AntiAliasing::Off,AntiAliasing::FXAA,AntiAliasing::SMAA};
-    int height=1440,fps=60,anisotropy=1;
+    int height=1440,fps=60,anisotropy=16;
     bool vsync=true,fullscreen=false;
-    AntiAliasing aa=AntiAliasing::Off;
+    AntiAliasing aa=AntiAliasing::SMAA;
     // Index 0 keeps the user's independent AA selection. The remaining
     // values are stable on disk and resolved to SDK enums by the renderer.
     static constexpr std::array scales{0,3,2,1}; // Off → Performance → Balanced → Quality
     int xess=0;
     bool xessFg=false;
+    bool enhancedShading=true;
+    bool enhancedShadows=true;
     int width() const {return height*16/9;}
     bool operator==(const DisplaySettings&) const=default;
     static DisplaySettings readFile(const std::filesystem::path&);
@@ -27,7 +29,7 @@ struct DisplaySettings {
 struct GraphicsMenu {
     static constexpr u64 options=0x318ff190;
     enum class Panel {Options,Display,Graphics};
-    enum class Item {None,OpenDisplay,OpenGraphics,Back,Defaults,Apply,Resolution,Vsync,Fullscreen,Limit,SR,FG,AA,Filter};
+    enum class Item {None,OpenDisplay,OpenGraphics,Back,Defaults,Apply,Resolution,Vsync,Fullscreen,Limit,SR,FG,AA,Filter,Shading,Shadows};
     enum class Cue {None,Confirm,Back};
     struct Hit {
         Item item=Item::None;
@@ -46,10 +48,12 @@ struct GraphicsMenu {
         {Item::Limit,980,"Frame Rate Limit"}
     };
     static constexpr Row graphicsRows[]={
-        {Item::SR,380,"XeSS Super Resolution"},
-        {Item::FG,580,"XeSS Frame Generation"},
-        {Item::AA,780,"Anti-Aliasing"},
-        {Item::Filter,980,"Anisotropic Filtering"}
+        {Item::SR,300,"XeSS Super Resolution"},
+        {Item::FG,440,"XeSS Frame Generation"},
+        {Item::AA,580,"Anti-Aliasing"},
+        {Item::Filter,720,"Anisotropic Filtering"},
+        {Item::Shading,860,"Enhanced Shading"},
+        {Item::Shadows,1000,"Enhanced Shadows"}
     };
     static constexpr string_view displayTitle="DISPLAY",graphicsTitle="GRAPHICS";
     static constexpr string_view defaults="RESTORE DEFAULTS",apply="APPLY";

@@ -83,7 +83,7 @@ struct Targets {
     static constexpr auto render=D3D12_RESOURCE_STATE_RENDER_TARGET;
     static constexpr auto write=D3D12_RESOURCE_STATE_DEPTH_WRITE;
     static constexpr auto uav=D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-    Resource scene,depth,velocity,resolved;
+    Resource scene,sceneLdr,depth,velocity,resolved;
     ComPtr<ID3D12DescriptorHeap> rtvs,dsv;
     ComPtr<ID3D12RootSignature> root;
     std::array<ComPtr<ID3D12PipelineState>,2> pipeline;
@@ -99,11 +99,11 @@ struct Targets {
     }
     void release() {
         reset();
-        scene.Reset();depth.Reset();velocity.Reset();resolved.Reset();
+        scene.Reset();sceneLdr.Reset();depth.Reset();velocity.Reset();resolved.Reset();
         rtvs.Reset();dsv.Reset();
         past.clear();current.clear();
     }
-    void create(ID3D12Device* device,unsigned w,unsigned h,xess_2d_t input,bool upscale) {
+    void create(ID3D12Device* device,unsigned w,unsigned h,xess_2d_t input,bool upscale,bool hdrScene,bool needLdr) {
         if(!root) createPipeline(device);
         auto texture=[&](Resource& resource,UINT x,UINT y,DXGI_FORMAT fmt,D3D12_RESOURCE_FLAGS flags) {
             D3D12_HEAP_PROPERTIES heap{};heap.Type=D3D12_HEAP_TYPE_DEFAULT;
@@ -114,7 +114,9 @@ struct Targets {
             checked(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&d,read,nullptr,
                 IID_PPV_ARGS(&resource)),"temporal surface");
         };
-        texture(scene,input.x,input.y,DXGI_FORMAT_R8G8B8A8_UNORM,D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+        texture(scene,input.x,input.y,hdrScene?DXGI_FORMAT_R16G16B16A16_FLOAT:DXGI_FORMAT_R8G8B8A8_UNORM,D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+        if(upscale && needLdr)
+            texture(sceneLdr,input.x,input.y,DXGI_FORMAT_R8G8B8A8_UNORM,D3D12_RESOURCE_FLAG_NONE);
         texture(depth,input.x,input.y,DXGI_FORMAT_R32_TYPELESS,D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL);
         texture(velocity,input.x,input.y,DXGI_FORMAT_R16G16_FLOAT,D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
         texture(resolved,w,h,DXGI_FORMAT_R8G8B8A8_UNORM,

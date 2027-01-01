@@ -6,7 +6,7 @@
 
 **Recorre el Lejano Oeste en Windows con teclado y ratón.**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - Juega sin conexión con apuntado por ratón, atajos de teclado y partidas locales.
 - La **tienda sin conexión** ofrece todas las funciones habituales de la tienda en línea. Consigue gratis los 22 paquetes de recursos y activa, mejora o renueva tu membresía VIP.
 - Hasta **4K y 60 FPS** de renderizado. Las GPU compatibles permiten usar la superresolución Intel XeSS y la generación de fotogramas 2×.
+- Gráficos mejorados con sombreado **PBR**, mapeo de tonos **HDR lineal**, oclusión ambiental **GTAO** y sombras de contacto.
 - El ZIP portátil incluye las bibliotecas gráficas. No necesitas herramientas de desarrollo para jugar.
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 Instalación
 
-**v1.2.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Compilar el código](#build)
+**v1.3.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [Compilar el código](#build)
 
 1. Extrae todo el ZIP en una carpeta con permisos de escritura. Deja las DLL junto a `SixGuns-PC.exe`.
 2. Coloca cualquier `.apk` compatible de Six-Guns 2.9.9a (con el `libAndroid.so` ARM64 coincidente) en `GameFiles`. No se requiere firma del APK ni verificación SHA-256 del APK completo.
@@ -99,7 +100,7 @@ Antes de actualizar, cierra el juego y haz una copia de `offline.sav` (progreso)
 
 Haz clic en el engranaje del menú principal y elige **Display** o **Graphics**. **Restore Defaults** solo restablece los ajustes de la página actual. Pulsa **Apply** o Enter para guardar. Esc descarta los cambios pendientes.
 
-Por defecto se usan **1440p, modo ventana, sincronización vertical y 60 FPS**. La simulación funciona a 25 Hz. A 60 FPS se interpola el movimiento en escenas compatibles y se puede activar la generación de fotogramas. Sin superresolución puedes elegir FXAA o SMAA. El filtrado anisotrópico llega a 16×.
+Por defecto se usan **1440p, modo ventana, sincronización vertical y 60 FPS**. La simulación funciona a 25 Hz. A 60 FPS se interpola el movimiento en escenas compatibles y se puede activar la generación de fotogramas. Sin superresolución, **SMAA** y el filtrado anisotrópico **16×** están activados por defecto (también puedes elegir FXAA y niveles inferiores). **Enhanced Shading** (`PBR + HDR`, activado por defecto) añade iluminación PBR, mapas normales restaurados y tone mapping HDR FP16; **Enhanced Shadows** (`On` / `Off`, activado por defecto) activa GTAO y sombras de contacto en espacio de pantalla.
 
 <a name="build"></a>
 

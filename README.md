@@ -6,7 +6,7 @@
 
 **Ride across the Wild West on Windows with a mouse and keyboard.**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](LICENSE)
 
@@ -24,6 +24,7 @@
 - Play offline with mouse aiming, keyboard shortcuts and a local save.
 - The **offline shop** offers all the standard features of the online shop. Get all 22 resource packs for free and enjoy full VIP benefits, including activation, upgrades, and renewals.
 - Render at up to **4K and 60 FPS**. On supported GPUs, enable Intel XeSS Super Resolution and 2× frame generation.
+- Enhanced visuals with **PBR** shading, **linear HDR** tone mapping, **GTAO** ambient occlusion, and contact shadows.
 - The portable ZIP includes the graphics runtimes. Players need no development tools.
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 Installation
 
-**v1.2.0** · [Windows x64 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Build from source](#build)
+**v1.3.0** · [Windows x64 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [Build from source](#build)
 
 1. Extract the entire ZIP into a writable folder. Keep the DLLs beside `SixGuns-PC.exe`.
 2. Put any compatible Six-Guns 2.9.9a `.apk` (containing the matching ARM64 `libAndroid.so`) under `GameFiles`. APK signature and whole-APK SHA-256 checks are not required.
@@ -99,7 +100,7 @@ Close the game and back up `offline.sav` (progress) and `graphics.ini` (video se
 
 Click the gear in the main menu and choose **Display** or **Graphics**. **Restore Defaults** resets only the current page. Click **Apply** or press Enter to save. Esc discards unsaved changes.
 
-The default is **1440p, windowed, VSync on, 60 FPS**. The simulation runs at 25 Hz. At 60 FPS, supported scenes interpolate motion. Frame generation requires 60 FPS. With upscaling off, choose FXAA or SMAA and up to 16× anisotropic filtering.
+The default is **1440p, windowed, VSync on, 60 FPS**. The simulation runs at 25 Hz. At 60 FPS, supported scenes interpolate motion. Frame generation requires 60 FPS. With upscaling off, **SMAA** and **16×** anisotropic filtering are enabled by default (FXAA and lower filtering levels are also available). **Enhanced Shading** (`PBR + HDR`, on by default) enables microfacet PBR lighting, restored character/weapon normal maps, and an FP16 HDR Filmic tone-mapping pipeline; **Enhanced Shadows** (`On` / `Off`, on by default) enables GTAO and screen-space contact shadows.
 
 <a name="build"></a>
 

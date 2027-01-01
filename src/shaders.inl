@@ -423,12 +423,26 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
         auto found=p.pipelines.find(stateKey);
         if(found==p.pipelines.end()) {
             auto built=s.jobs.resolve(p,vertex,stateKey);
-            if(p.pipelines.size()>=32) p.pipelines.erase(p.pipelines.begin());
+            if(p.pipelines.size()>=64) p.pipelines.erase(p.pipelines.begin());
             found=p.pipelines.emplace(stateKey,std::move(built)).first;
             ++s.pipelineBuilds;
             if(a<4 || a==6) std::cout<<format("TOPOLOGY mode={} count={} indexed={} target={}\n",a,count,indexed,s.framebuffer);
         }
-        auto& pipeline=found->second;
+        auto pipeline=found->second;
+        ComPtr<ID3D12PipelineState> hdrPipeline;
+        if(!view.texture && s.motion.capture && s.motion.capture->deferred && s.settings.enhancedShading) {
+            auto hdrKey=stateKey;
+            hdrKey[6]|=0x80;
+            auto foundHdr=p.pipelines.find(hdrKey);
+            if(foundHdr==p.pipelines.end()) {
+                auto built=s.jobs.resolve(p,vertex,hdrKey);
+                if(p.pipelines.size()>=64) p.pipelines.erase(p.pipelines.begin());
+                foundHdr=p.pipelines.emplace(hdrKey,std::move(built)).first;
+                ++s.pipelineBuilds;
+            }
+            hdrPipeline=foundHdr->second;
+            s.hold(hdrPipeline.Get());
+        }
         auto* root=s.jobs.root(p.textureCount);
         auto& list=s.commands;
         s.hold(root);
@@ -438,7 +452,22 @@ std::optional<u64> Graphics::shaderCommand(Cpu& cpu,string_view name) {
         list->SetGraphicsRootSignature(root);
         // In an FBO the first texture row corresponds to GL y=0. The default
         // target is displayed with row zero at the top of the Windows image.
-        list->SetGraphicsRoot32BitConstant(2,std::bit_cast<u32>(view.texture?-1.0f:1.0f),0);
+        bool immediatePerspective=false;
+        if(!view.texture && s.settings.enhancedShading && p.spriteTransform<0 && !s.depthState.DepthEnable) {
+            auto matrix=p.ids.find("inWorldViewProjMatrix");
+            if(matrix==p.ids.end()) matrix=p.ids.find("inViewProjMatrix");
+            if(matrix!=p.ids.end()) {
+                const auto& u=p.uniforms.at(matrix->second);
+                if(u.vo>=0 && u.field.width()==16 && size_t(u.vo)+64<=p.vertex.size()) {
+                    float m[16]{};
+                    std::memcpy(m,p.vertex.data()+u.vo,64);
+                    immediatePerspective=std::abs(m[3])+std::abs(m[7])+std::abs(m[11])>1e-7f;
+                }
+            }
+        }
+        const bool immediateEnhance=!view.texture && s.settings.enhancedShading && p.spriteTransform<0 && (s.depthState.DepthEnable || immediatePerspective);
+        const float targetArgs[4]={view.texture?-1.0f:1.0f,immediateEnhance?1.0f:0.0f,0.0f,1.0f};
+        list->SetGraphicsRoot32BitConstants(2,4,targetArgs,0);
         const auto vsAddress=upload(p.vertex),psAddress=upload(p.pixel);
         list->SetGraphicsRootConstantBufferView(0,vsAddress);
         list->SetGraphicsRootConstantBufferView(1,psAddress);

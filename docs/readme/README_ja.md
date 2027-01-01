@@ -6,7 +6,7 @@
 
 **Windows でマウスとキーボードを使い、西部の荒野を駆け抜けよう。**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - マウスでの照準操作、キーボードショートカット、ローカルセーブに対応。オフラインで遊べます。
 - **オフラインショップ**では、オンラインショップの通常機能をすべて利用できます。全 22 種類の資源パックを無料で入手でき、VIP の有効化、ランクアップ、期間延長にも対応しています。
 - 最大 **4K・60 FPS** で描画。対応 GPU では Intel XeSS 超解像と 2 倍のフレーム生成を利用できます。
+- **PBR** シェーディング、**リニア HDR** トーンマッピング、**GTAO** アンビエントオクルージョン、コンタクトシャドウで画質を強化。
 - ポータブル版にはグラフィックス用ランタイムが付属します。プレイに開発ツールは不要です。
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 インストール
 
-**v1.2.0** · [Windows x64 版 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [ソースからビルド](#build)
+**v1.3.0** · [Windows x64 版 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [ソースからビルド](#build)
 
 1. ZIP 全体を書き込み可能なフォルダーに展開します。DLL は `SixGuns-PC.exe` と同じ場所に置いてください。
 2. 一致する ARM64 版 `libAndroid.so` を含む、互換性のある Six-Guns 2.9.9a の `.apk` を `GameFiles` に入れます。APK の署名や APK 全体の SHA-256 検証は不要です。
@@ -99,7 +100,7 @@ EXE のあるフォルダーで以下の PowerShell コマンドを実行しま�
 
 メインメニューの歯車から **Display** または **Graphics** を開きます。**Restore Defaults** で現在のページだけを初期設定に戻せます。**Apply** または Enter で保存し、Esc で未保存の変更を破棄します。
 
-初期設定は **1440p、ウィンドウ表示、垂直同期オン、60 FPS** です。ゲーム内部の更新は 25 Hz で、60 FPS では対応シーンの動きを補間します。フレーム生成には 60 FPS の設定が必要です。超解像をオフにすると FXAA または SMAA を選べます。異方性フィルタリングは最大 16 倍です。
+初期設定は **1440p、ウィンドウ表示、垂直同期オン、60 FPS** です。ゲーム内部の更新は 25 Hz で、60 FPS では対応シーンの動きを補間します。フレーム生成には 60 FPS の設定が必要です。超解像がオフの場合、初期設定では **SMAA** と異方性フィルタリング **16 倍**が有効です（FXAA や低倍率も選べます）。**Enhanced Shading**（`PBR + HDR`、初期設定オン）は PBR ライティング、法線マップの復元、FP16 HDR トーンマッピングを有効にし、**Enhanced Shadows**（`On` / `Off`、初期設定オン）は GTAO とスクリーンスペース接地影を有効にします。
 
 <a name="build"></a>
 

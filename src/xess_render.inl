@@ -38,8 +38,10 @@ bool Graphics::State::renderTemporal() {
     }
     if(!matched || (!reset && xe::cut(previousCamera,constants))) reset=true;
     const auto input=upscale?xe.input:xess_2d_t{width,height};
+    const bool hdr=settings.enhancedShading;
+    const bool enh=worldEnhancement();
     if(!t.scene) {
-        try {t.create(device.Get(),width,height,input,upscale);}
+        try {t.create(device.Get(),width,height,input,upscale,hdr,enh);}
         catch(const std::runtime_error& error) {
             // Nothing has been recorded against the optional resources yet.
             // Replay this same pose on the ordinary native target.
@@ -66,7 +68,8 @@ bool Graphics::State::renderTemporal() {
     };
     auto resume=[&]{begin();batch().replay=motion.latest;};
     auto upload=[&](Bytes bytes){return stage(bytes);};
-    const motion::Region area{0,world,float(input.x)/width,float(input.y)/height,jx,jy};
+    const motion::Region area{0,world,float(input.x)/width,float(input.y)/height,jx,jy,hdr,
+                              {1.f,hdr?1.f:0.f,hdr?1.f:0.f,1.f}};
     resume();
     barrier(t.scene.Get(),t.read,t.render);
     barrier(t.depth.Get(),t.read,t.write);
@@ -114,11 +117,18 @@ bool Graphics::State::renderTemporal() {
     barrier(t.velocity.Get(),t.render,t.read);
     barrier(t.depth.Get(),t.write,t.read);
     barrier(t.scene.Get(),t.render,t.read);
+    if(enh) {
+        const auto lightDir=enh::extractViewLightDir(scene,old,alpha,constants);
+        auto* enhDst=upscale?t.sceneLdr.Get():color.Get();
+        const auto enhDstState=upscale?t.read:t.render;
+        enhancePass(t.scene.Get(),t.read,t.depth.Get(),t.read,enhDst,enhDstState,
+                    input.x,input.y,&constants,lightDir,hdr,hdr,settings.enhancedShadows);
+    }
     if(upscale) {
         barrier(t.resolved.Get(),t.read,t.uav);
         xess_d3d12_execute_params_t args{};
         args.inputWidth=input.x;args.inputHeight=input.y;
-        args.pColorTexture=t.scene.Get();args.pVelocityTexture=t.velocity.Get();
+        args.pColorTexture=(enh?t.sceneLdr:t.scene).Get();args.pVelocityTexture=t.velocity.Get();
         args.pDepthTexture=t.depth.Get();args.pOutputTexture=t.resolved.Get();
         args.jitterOffsetX=jx;args.jitterOffsetY=jy;
         args.resetHistory=reset;args.exposureScale=1;
@@ -133,12 +143,14 @@ bool Graphics::State::renderTemporal() {
     }
     constexpr auto source=D3D12_RESOURCE_STATE_COPY_SOURCE;
     constexpr auto dest=D3D12_RESOURCE_STATE_COPY_DEST;
-    auto* worldImage=upscale?t.resolved.Get():t.scene.Get();
-    barrier(worldImage,t.read,source);
-    barrier(color.Get(),t.render,dest);
-    commands->CopyResource(color.Get(),worldImage);
-    barrier(color.Get(),dest,t.render);
-    barrier(worldImage,source,t.read);
+    if(upscale || !enh) {
+        auto* worldImage=upscale?t.resolved.Get():t.scene.Get();
+        barrier(worldImage,t.read,source);
+        barrier(color.Get(),t.render,dest);
+        commands->CopyResource(color.Get(),worldImage);
+        barrier(color.Get(),dest,t.render);
+        barrier(worldImage,source,t.read);
+    }
     if(!upscale) {
         // FG also works at native resolution with either existing AA mode.
         // Give the proxy a copy of the filtered image before the UI draws.
@@ -151,7 +163,8 @@ bool Graphics::State::renderTemporal() {
     }
     if(world<scene.draws.size()) {
         motion::encode(scene,old,alpha,commands.Get(),rtv->GetCPUDescriptorHandleForHeapStart(),
-                       dsv->GetCPUDescriptorHandleForHeapStart(),resume,upload,{world});
+                       dsv->GetCPUDescriptorHandleForHeapStart(),resume,upload,
+                       {world,SIZE_MAX,1,1,0,0,false,{1.f,0.f,0.f,1.f}});
     }
     t.time=now;t.last=motion.latest;
     t.past.swap(t.current);

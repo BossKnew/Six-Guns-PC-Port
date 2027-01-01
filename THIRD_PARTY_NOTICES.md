@@ -9,6 +9,8 @@ The MIT license in `LICENSE` applies to the original Windows compatibility layer
 | [zlib](https://zlib.net/) 1.4 | DEFLATE and CRC routines. The build checks the source archive against its SHA-256. See `licenses/zlib-LICENSE.txt` in the ZIP. |
 | [Intel XeSS SDK 3.0.2](https://github.com/intel/xess/releases/tag/v3.0.2) | Unmodified XeSS, XeSS-FG and XeLL runtimes. See `licenses/XeSS-LICENSE.txt` and `licenses/XeSS-third-party-programs.txt`. |
 | Microsoft Visual C++ | The ZIP includes the x64 redistributable runtime components used by the Intel DLLs. © Microsoft Corporation. Microsoft license terms apply. |
+| [ACESFitted](https://github.com/TheRealMJP/BakingLab) | Filmic tone-mapping fit by Stephen Hill / MJP and David Neubelt. MIT. |
+| [Khronos PBR Neutral](https://github.com/KhronosGroup/ToneMapping) | Neutral tone-mapping formula by Khronos Group. Apache-2.0. |
 | Capstone and pyelftools | Python build dependencies installed separately. See their respective distributions for license terms. |
 
 ## Six-Guns

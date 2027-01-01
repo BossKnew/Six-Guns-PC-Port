@@ -21,6 +21,7 @@ struct Draw {
     u32 components{};
     ID3D12RootSignature* root{};
     ID3D12PipelineState* pipeline{};
+    ID3D12PipelineState* hdrPipeline{};
     ID3D12DescriptorHeap* heap{};
     ID3D12DescriptorHeap* samplers{};
     D3D12_GPU_DESCRIPTOR_HANDLE table{},samplerTable{};
@@ -35,6 +36,7 @@ struct Draw {
     bool character{},used{},depthTest{},writesDepth{};
     u8 positionSize{};
     int matrix=-1,position=-1;
+    int lightPos=-1,cameraPos=-1;
     Buffer constants;
     Matrix transform{};
     std::vector<float> points;
@@ -50,7 +52,7 @@ struct Clear {
 };
 struct Scene {
     u32 tick{};
-    bool invalid=false,deferred=false;
+    bool invalid=false,deferred=false,singleFrame=false;
     std::vector<Draw> draws;
     std::vector<Clear> clears;
     std::vector<std::shared_ptr<Page>> pages;

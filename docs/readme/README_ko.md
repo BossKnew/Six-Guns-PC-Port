@@ -6,7 +6,7 @@
 
 **Windows에서 마우스와 키보드로 서부의 황야를 누비세요.**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - 오프라인으로 플레이할 수 있습니다. 마우스 조준과 키보드 단축키를 지원하며 진행 상황은 PC에 저장됩니다.
 - **오프라인 상점**에서 온라인 상점의 일반 기능을 모두 이용할 수 있습니다. 자원 팩 22종을 무료로 받고 VIP 활성화, 등급 상승, 기간 연장 등 모든 혜택을 누리세요.
 - 최대 **4K 해상도와 60 FPS**로 렌더링합니다. 지원하는 그래픽 카드에서는 Intel XeSS 초해상도와 2배 프레임 생성을 켤 수 있습니다.
+- **PBR** 셰이딩, **선형 HDR** 톤 매핑, **GTAO** 앰비언트 오클루전 및 접촉 그림자로 그래픽을 향상했습니다.
 - 무설치 ZIP 파일에 그래픽 런타임이 포함되어 있어 별도의 개발 도구 없이 플레이할 수 있습니다.
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 설치 방법
 
-**v1.2.0** · [Windows x64용 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [소스에서 빌드](#build)
+**v1.3.0** · [Windows x64용 ZIP](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [소스에서 빌드](#build)
 
 1. 쓰기 권한이 있는 폴더에 ZIP 파일 전체를 압축 해제하세요. DLL 파일은 `SixGuns-PC.exe`와 같은 폴더에 두세요.
 2. 일치하는 ARM64 `libAndroid.so`가 포함된 호환 Six-Guns 2.9.9a `.apk` 파일을 `GameFiles` 폴더에 넣으세요. APK 서명과 전체 APK의 SHA-256 검사는 필요하지 않습니다.
@@ -99,7 +100,7 @@ GameFiles/
 
 메인 메뉴의 톱니바퀴를 클릭한 뒤 **Display** 또는 **Graphics**를 선택하세요. **Restore Defaults**는 현재 페이지의 설정만 기본값으로 되돌립니다. **Apply**를 클릭하거나 Enter를 누르면 저장됩니다. Esc를 누르면 저장하지 않은 변경 사항이 취소됩니다.
 
-기본 설정은 **1440p, 창 모드, 수직 동기화 켜짐, 60 FPS**입니다. 게임 로직은 초당 25회 갱신됩니다. 60 FPS에서는 지원되는 장면의 움직임을 보간합니다. 프레임 생성은 60 FPS에서만 사용할 수 있습니다. 업스케일링을 끄면 FXAA 또는 SMAA를 선택할 수 있으며 이방성 필터링은 최대 16배까지 지원합니다.
+기본 설정은 **1440p, 창 모드, 수직 동기화 켜짐, 60 FPS**입니다. 게임 로직은 초당 25회 갱신됩니다. 60 FPS에서는 지원되는 장면의 움직임을 보간합니다. 프레임 생성은 60 FPS에서만 사용할 수 있습니다. 업스케일링을 끈 상태에서는 **SMAA**와 이방성 필터링 **16배**가 기본으로 켜져 있습니다(FXAA 및 낮은 배율도 선택 가능). **Enhanced Shading**(`PBR + HDR`, 기본 켜짐)은 PBR 조명, 복원된 노멀 맵, FP16 HDR 톤 매핑을 적용하고, **Enhanced Shadows**(`On` / `Off`, 기본 켜짐)는 GTAO와 화면 공간 접촉 그림자를 활성화합니다.
 
 <a name="build"></a>
 

@@ -6,7 +6,7 @@
 
 **Cavalgue pelo Velho Oeste no Windows com mouse e teclado.**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - Jogue offline com mira pelo mouse, atalhos de teclado e progresso salvo no PC.
 - A **loja offline** oferece todas as funções habituais da loja online. Resgate gratuitamente os 22 pacotes de recursos e aproveite todos os benefícios VIP, incluindo ativação, aumento de nível e renovação.
 - Jogue com resolução de até **4K a 60 FPS**. Em placas de vídeo compatíveis, você pode ativar a super-resolução Intel XeSS e a geração de quadros em 2×.
+- Gráficos aprimorados com sombreamento **PBR**, mapeamento de tons **HDR linear**, oclusão ambiental **GTAO** e sombras de contato.
 - O ZIP da versão portátil já inclui as bibliotecas gráficas necessárias. Você pode jogar sem instalar ferramentas de desenvolvimento.
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 Instalação
 
-**v1.2.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Compilar a partir do código-fonte](#build)
+**v1.3.0** · [ZIP para Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [Compilar a partir do código-fonte](#build)
 
 1. Extraia todo o conteúdo do ZIP em uma pasta com permissão de gravação. Mantenha as DLLs na mesma pasta que `SixGuns-PC.exe`.
 2. Coloque qualquer arquivo `.apk` compatível de Six-Guns 2.9.9a (contendo o `libAndroid.so` ARM64 correspondente) em `GameFiles`. Assinatura do APK e SHA-256 do APK inteiro não são exigidos.
@@ -99,7 +100,7 @@ Antes de atualizar, feche o jogo e faça uma cópia de segurança dos arquivos `
 
 Clique na engrenagem do menu principal e escolha **Display** ou **Graphics**. **Restore Defaults** restaura os valores padrão apenas da página atual. Para salvar, clique em **Apply** ou pressione Enter. Esc descarta as alterações que ainda não foram salvas.
 
-Por padrão, o jogo roda em **1440p, em janela, com VSync ativado e 60 FPS**. A simulação roda a 25 Hz. A 60 FPS, o jogo interpola os movimentos nas cenas compatíveis. A geração de quadros exige 60 FPS. Com o upscaling desativado, você pode escolher FXAA ou SMAA. A filtragem anisotrópica vai até 16×.
+Por padrão, o jogo roda em **1440p, em janela, com VSync ativado e 60 FPS**. A simulação roda a 25 Hz. A 60 FPS, o jogo interpola os movimentos nas cenas compatíveis. A geração de quadros exige 60 FPS. Com o upscaling desativado, **SMAA** e filtragem anisotrópica **16×** ficam ativados por padrão (FXAA e níveis menores também estão disponíveis). **Enhanced Shading** (`PBR + HDR`, ativado por padrão) ativa iluminação PBR, mapas normais restaurados e tone mapping HDR FP16; **Enhanced Shadows** (`On` / `Off`, ativado por padrão) ativa GTAO e sombras de contato em espaço de tela.
 
 <a name="build"></a>
 

@@ -5,24 +5,45 @@ bool Graphics::startScene(bool eligible,u32 tick,u32 ageMs,bool newPose,bool cin
     if(m.cinematic!=cinematic) {
         m.reset();gpu->temporal.reset();m.cinematic=cinematic;
     }
-    const bool active=eligible && m.enabled && (gpu->settings.fps!=25 || gpu->temporalActive());
+    const bool active=eligible && m.enabled && (gpu->settings.fps!=25 || gpu->temporalActive() || gpu->worldEnhancement());
     gpu->xe.start(active && gpu->settings.fps==60);
-    if(!active) {m.reset();gpu->temporal.reset();return false;}
+    if(!active) {
+        m.past.reset();m.latest.reset();m.capture.reset();m.display.primed=false;
+        gpu->temporal.reset();
+        if(m.enabled && gpu->worldEnhancement()) {
+            m.capture=std::make_shared<motion::Scene>();
+            m.capture->tick=tick;
+            m.capture->deferred=true;
+            m.capture->singleFrame=true;
+        } else {
+            m.pool.clear();
+        }
+        return false;
+    }
     m.alpha=gpu->settings.fps==25?1.f:m.display.sample(tick,ageMs,m.past!=nullptr);
     if(gpu->settings.fps==60 && m.latest && m.latest->tick==tick && !newPose) {
         const auto& clears=m.latest->clears;
         gpu->deferClear=m.past && !clears.empty() && !clears.front().before &&
                         clears.front().rgb && clears.front().z;
-        if(gpu->deferClear && !gpu->temporalActive())
-            gpu->frames.post(m,gpu->device.Get(),gpu->rtv->GetCPUDescriptorHandleForHeapStart(),
-                             gpu->dsv->GetCPUDescriptorHandleForHeapStart());
+        if(gpu->deferClear && !gpu->temporalActive() && m.latest->nativeEnd) {
+            const bool hdr=gpu->settings.enhancedShading;
+            D3D12_CPU_DESCRIPTOR_HANDLE targetRtv=gpu->rtv->GetCPUDescriptorHandleForHeapStart();
+            if(hdr) {
+                gpu->begin();
+                gpu->ensureEnhanceTargets(gpu->width,gpu->height);
+                targetRtv=gpu->enhance.hdrRtv;
+            }
+            gpu->frames.post(m,gpu->device.Get(),targetRtv,
+                             gpu->dsv->GetCPUDescriptorHandleForHeapStart(),
+                             hdr,{1.f,hdr?1.f:0.f,hdr?1.f:0.f,1.f});
+        }
         return m.past!=nullptr;
     }
     m.capture=std::make_shared<motion::Scene>();
     m.capture->tick=tick;
-    // Defer native AA poses as well so we can split the exact HUD suffix
-    // once, without rasterizing a second, already filtered world.
-    m.capture->deferred=gpu->temporalActive() || gpu->spatialAA();
+    // Defer native AA and enhancement poses as well so we can split the exact
+    // HUD suffix once, without rasterizing a second, already filtered world.
+    m.capture->deferred=gpu->temporalActive() || gpu->spatialAA() || gpu->worldEnhancement();
     return false;
 }
 
@@ -38,6 +59,22 @@ void Graphics::finishScene(bool skipped) {
     }
     s.frames.discard(); // The guest unexpectedly drew instead of skipping.
     if(!m.capture) return;
+    if(m.capture->singleFrame) {
+        if(m.capture->invalid || m.capture->draws.empty()) {
+            m.capture.reset();return;
+        }
+        s.submit(false);
+        auto scene=std::move(m.capture);
+        if(scene->pages.empty()) return;
+        if(s.spatialAA() || s.worldEnhancement()) {
+            const auto end=scene->worldEnd();
+            if(end<scene->draws.size()) scene->nativeEnd=end;
+        }
+        m.latest=std::move(scene);
+        s.replayScene(false);
+        m.latest.reset();
+        return;
+    }
     if(m.capture->invalid || m.capture->draws.empty()) {
         ++m.dropped;m.reset();return;
     }
@@ -46,7 +83,7 @@ void Graphics::finishScene(bool skipped) {
     s.submit(false);
     auto scene=std::move(m.capture);
     if(scene->pages.empty()) {++m.dropped;m.reset();return;}
-    if(s.spatialAA()) {
+    if(s.spatialAA() || s.worldEnhancement()) {
         const auto end=scene->worldEnd();
         if(end<scene->draws.size()) scene->nativeEnd=end;
     }
@@ -85,13 +122,54 @@ void Graphics::State::flushDeferred() {
     if(capture->draws.empty()) return;
     // Do not let a later full-frame filter blur an already drawn HUD if
     // the game needs an intermediate readback or offscreen attachment.
-    if(spatialAA()) {
+    const bool enh=worldEnhancement();
+    const bool hdr=settings.enhancedShading;
+    const size_t worldLimit=std::min(capture->worldEnd(),capture->draws.size());
+    if(spatialAA() || enh) {
         geometry=true;
-        filterDone=capture->worldEnd()<capture->draws.size();
+        filterDone=worldLimit<capture->draws.size();
     }
-    motion::encode(*capture,*capture,1,commands.Get(),
-        rtv->GetCPUDescriptorHandleForHeapStart(),dsv->GetCPUDescriptorHandleForHeapStart(),
-        [&]{begin();batch().replay=capture;},[&](Bytes bytes){return stage(bytes);});
+    const std::array<float,4> worldTarget{1.f,hdr?1.f:0.f,hdr?1.f:0.f,1.f};
+    const std::array<float,4> hudTarget{1.f,0.f,0.f,1.f};
+    if(enh && worldLimit && worldLimit<capture->draws.size()) {
+        auto worldRtv=rtv->GetCPUDescriptorHandleForHeapStart();
+        if(hdr) {
+            begin();
+            ensureEnhanceTargets(width,height);
+            worldRtv=enhance.hdrRtv;
+        }
+        motion::encode(*capture,*capture,1,commands.Get(),
+            worldRtv,dsv->GetCPUDescriptorHandleForHeapStart(),
+            [&]{begin();batch().replay=capture;},[&](Bytes bytes){return stage(bytes);},
+            {0,worldLimit,1,1,0,0,hdr,worldTarget});
+        xefg_swapchain_frame_constant_data_t cam{};
+        std::array<float,3> lightDir{0.35f,0.72f,0.60f};
+        const float aspect=height?float(width)/float(height):0.f;
+        const bool hasCam=enh::extractCamera(*capture,*capture,1.f,worldLimit,aspect,
+            cam,lightDir,&enhance.lastCam,enhance.lastLightDir,enhance.hasLastCam);
+        if(hasCam) {
+            enhance.lastCam=cam;enhance.lastLightDir=lightDir;enhance.hasLastCam=true;
+        }
+        auto* srcCol=hdr?enhance.hdrColor.Get():color.Get();
+        enhancePass(srcCol,D3D12_RESOURCE_STATE_RENDER_TARGET,
+                    depth.Get(),D3D12_RESOURCE_STATE_DEPTH_WRITE,
+                    color.Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,
+                    width,height,hasCam?&cam:nullptr,lightDir,hdr,hdr,settings.enhancedShadows);
+        if(spatialAA()) {
+            displayPass();
+            ++aaUi;
+        }
+        motion::encode(*capture,*capture,1,commands.Get(),
+            rtv->GetCPUDescriptorHandleForHeapStart(),dsv->GetCPUDescriptorHandleForHeapStart(),
+            [&]{begin();batch().replay=capture;},[&](Bytes bytes){return stage(bytes);},
+            {worldLimit,SIZE_MAX,1,1,0,0,false,hudTarget});
+    } else {
+        const std::array<float,4> flushTarget{1.f,hdr && worldLimit?1.f:0.f,0.f,1.f};
+        motion::encode(*capture,*capture,1,commands.Get(),
+            rtv->GetCPUDescriptorHandleForHeapStart(),dsv->GetCPUDescriptorHandleForHeapStart(),
+            [&]{begin();batch().replay=capture;},[&](Bytes bytes){return stage(bytes);},
+            {0,SIZE_MAX,1,1,0,0,false,flushTarget});
+    }
 }
 
 void Graphics::State::replayScene(bool count) {
@@ -103,28 +181,57 @@ void Graphics::State::replayScene(bool count) {
     begin();
     auto& b=batch();
     b.replay=motion.latest;
-    if(temporalActive() && renderTemporal()) {
-        // World, motion, temporal resolve and HUD have all been recorded.
+    const bool enh=worldEnhancement();
+    const bool hdr=settings.enhancedShading;
+    const size_t worldLimit=std::min(scene.nativeEnd,scene.draws.size());
+    const std::array<float,4> worldTarget{1.f,hdr?1.f:0.f,hdr?1.f:0.f,1.f};
+    const std::array<float,4> hudTarget{1.f,0.f,0.f,1.f};
+    if(!scene.singleFrame && temporalActive() && renderTemporal()) {
+        // World, motion, enhancement, temporal resolve and HUD have all been recorded.
     } else if((!motion.past || settings.fps==25) && !scene.deferred) {
         return;
     } else if(frames.pending && frames.take(b.pass)) {
         b.prepend=true;
         motion.skinned+=frames.skinned;
-    } else {
+    } else if(worldLimit) {
+        auto worldRtv=rtv->GetCPUDescriptorHandleForHeapStart();
+        if(hdr) {
+            ensureEnhanceTargets(width,height);
+            worldRtv=enhance.hdrRtv;
+        }
         motion.skinned+=motion::encode(scene,motion.past?*motion.past:scene,motion.past?motion.alpha:1.f,commands.Get(),
-            rtv->GetCPUDescriptorHandleForHeapStart(),dsv->GetCPUDescriptorHandleForHeapStart(),
-            [&]{begin();batch().replay=motion.latest;},[&](Bytes bytes){return stage(bytes);},{0,scene.nativeEnd});
+            worldRtv,dsv->GetCPUDescriptorHandleForHeapStart(),
+            [&]{begin();batch().replay=motion.latest;},[&](Bytes bytes){return stage(bytes);},
+            {0,scene.nativeEnd,1,1,0,0,hdr,worldTarget});
     }
-    if(!temporal.drawn && spatialAA()) {
+    if(!temporal.drawn && enh && worldLimit) {
         filterDone=true;
-        if(scene.nativeEnd) displayPass();
-        if(scene.nativeEnd<scene.draws.size()) {
+        const auto& old=motion.past?*motion.past:scene;
+        const float alpha=motion.past && settings.fps==60?motion.alpha:1.f;
+        xefg_swapchain_frame_constant_data_t cam{};
+        std::array<float,3> lightDir{0.35f,0.72f,0.60f};
+        const float aspect=height?float(width)/float(height):0.f;
+        const bool hasCam=enh::extractCamera(scene,old,alpha,worldLimit,aspect,
+            cam,lightDir,&enhance.lastCam,enhance.lastLightDir,enhance.hasLastCam);
+        if(hasCam) {
+            enhance.lastCam=cam;enhance.lastLightDir=lightDir;enhance.hasLastCam=true;
+        }
+        auto* srcCol=hdr?enhance.hdrColor.Get():color.Get();
+        enhancePass(srcCol,D3D12_RESOURCE_STATE_RENDER_TARGET,
+                    depth.Get(),D3D12_RESOURCE_STATE_DEPTH_WRITE,
+                    color.Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,
+                    width,height,hasCam?&cam:nullptr,lightDir,hdr,hdr,settings.enhancedShadows);
+    }
+    if(!temporal.drawn && (spatialAA() || enh)) {
+        filterDone=true;
+        if(spatialAA() && worldLimit) displayPass();
+        if(worldLimit<scene.draws.size()) {
             // The prefix may be a worker's prepended list. Preserve the
             // exact ordering of text, clipping quads and overlapping panels.
-            ++aaUi;
+            if(spatialAA() && worldLimit) ++aaUi;
             motion::encode(scene,scene,1,commands.Get(),rtv->GetCPUDescriptorHandleForHeapStart(),
                 dsv->GetCPUDescriptorHandleForHeapStart(),[&]{begin();batch().replay=motion.latest;},
-                [&](Bytes bytes){return stage(bytes);},{scene.nativeEnd});
+                [&](Bytes bytes){return stage(bytes);},{worldLimit,SIZE_MAX,1,1,0,0,false,hudTarget});
         }
     }
     if(count) {
@@ -137,5 +244,5 @@ void Graphics::State::replayScene(bool count) {
             }
         }
     }
-    ++motion.frames;
+    if(!scene.singleFrame) ++motion.frames;
 }

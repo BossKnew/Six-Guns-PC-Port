@@ -6,7 +6,7 @@
 
 **在 Windows 上用键鼠驰骋西部荒野。**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - 支持离线游玩、鼠标瞄准、键盘快捷键和本地存档。
 - **离线商店完整保留了在线商店的常规功能**。全部 22 种资源包均可免费领取，支持 VIP 激活、升级和续期。
 - 最高支持 **4K、60 FPS** 渲染。兼容的显卡可开启 Intel XeSS 超分辨率和 2 倍帧生成。
+- 通过 **PBR** 材质光照、**线性 HDR** 色调映射、**GTAO** 环境光遮蔽与接触阴影全面增强画面表现。
 - 便携版已包含图形运行库，玩家无需安装开发工具。
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 安装方法
 
-**v1.2.0** · [Windows x64 便携版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [从源码构建](#build)
+**v1.3.0** · [Windows x64 便携版](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [从源码构建](#build)
 
 1. 将 ZIP 完整解压到可写目录。请保留 `SixGuns-PC.exe` 同目录下的 DLL。
 2. 把任意兼容的 Six-Guns 2.9.9a `.apk`（内含匹配的 ARM64 `libAndroid.so`）放进 `GameFiles` 文件夹。不再要求 APK 签名和整包 SHA-256 校验。
@@ -99,7 +100,7 @@ GameFiles/
 
 点击主菜单的齿轮，选择 **Display**（显示）或 **Graphics**（图形）。**Restore Defaults**（恢复默认）只重置当前页的设置。点击 **Apply**（应用）或按 Enter 保存，按 Esc 放弃未保存的修改。
 
-默认使用 **1440p、窗口模式、垂直同步开启、60 FPS**。游戏逻辑每秒更新 25 次，60 FPS 模式会在支持的场景中进行动作插值。帧生成要求先设为 60 FPS。关闭超分辨率后可选择 FXAA 或 SMAA，另支持最高 16 倍各向异性过滤。
+默认使用 **1440p、窗口模式、垂直同步开启、60 FPS**。游戏逻辑每秒更新 25 次，60 FPS 模式会在支持的场景中进行动作插值。帧生成要求先设为 60 FPS。关闭超分辨率时，默认开启 **SMAA** 抗锯齿与 **16 倍**各向异性过滤（也可切换为 FXAA 或较低倍率）。**Enhanced Shading**（`PBR + HDR`，默认开启）启用微表面 PBR 光照、恢复角色/武器法线贴图与 FP16 HDR 电影级色调映射；**Enhanced Shadows**（`On` / `Off`，默认开启）启用 GTAO 环境光遮蔽与屏幕空间接触阴影。
 
 <a name="build"></a>
 

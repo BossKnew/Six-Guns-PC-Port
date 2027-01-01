@@ -83,7 +83,7 @@ track_includes(src/hot.cpp src/aot.inl src/collect.inl src/decoder.inl src/entit
     src/visibility.inl "${aotdir}/math.inc")
 track_includes(src/arc_host.cpp src/arc_callbacks.inl src/arc_scene.inl src/visibility.inl
     "${aotdir}/math.inc" "${aotdir}/arc_targets.inc" "${aotdir}/arc_flows.inc")
-track_includes(src/graphics.cpp src/display_pass.inl src/etc_compute.inl src/frame_jobs.inl
+track_includes(src/graphics.cpp src/display_pass.inl src/enhance.inl src/etc_compute.inl src/frame_jobs.inl
     src/frame_limit.inl src/glsl.inl src/motion.inl src/motion_record.inl src/motion_render.inl
     src/pipeline_hints.inl src/render_jobs.inl src/shader_jobs.inl src/shaders.inl src/smaa.inl
     src/targets.inl src/xess_render.inl src/xess_runtime.inl src/xess_targets.inl
@@ -144,6 +144,16 @@ foreach(entry ScreenVS EdgesPS WeightsPS BlendPS)
   set_property(SOURCE src/graphics.cpp APPEND PROPERTY OBJECT_DEPENDS "${shader_header}")
 endforeach()
 target_include_directories(sg-core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/smaa")
+foreach(entry DepthPrefilterCS GtaoSscsCS DenoiseAoCS CompositeTonemapCS)
+  set(enh_header "${CMAKE_CURRENT_BINARY_DIR}/enhance/${entry}.inc")
+  add_custom_command(OUTPUT "${enh_header}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/enhance"
+    COMMAND "${SG_FXC}" /nologo /O3 /T cs_5_0 /E ${entry} /Vn ${entry} /Fh "${enh_header}"
+            "${CMAKE_SOURCE_DIR}/src/enhance.hlsl"
+    DEPENDS src/enhance.hlsl VERBATIM)
+  set_property(SOURCE src/graphics.cpp APPEND PROPERTY OBJECT_DEPENDS "${enh_header}")
+endforeach()
+target_include_directories(sg-core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/enhance")
 
 add_executable(SixGuns-PC WIN32 src/windows.cpp "${aotobj}")
 target_link_libraries(SixGuns-PC PRIVATE sg-core)

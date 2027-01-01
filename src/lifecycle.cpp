@@ -515,6 +515,7 @@ void Android::key(char c) {
         return;
     }
     auto& text=keyboard.text;
+    bool changed=false;
     if(c=='\r' || c==27) {
         if(c==27) text=keyboard.original;
         keyboard.open=false;
@@ -527,9 +528,21 @@ void Android::key(char c) {
             auto pos=text.size()-1;
             while(pos && (u8(text[pos])&0xc0)==0x80) --pos;
             text.resize(pos);
+            changed=true;
         }
     } else if(c>=32 && c<127 && text.size()<keyboard.limit &&
-              (!keyboard.numeric || (c>='0' && c<='9'))) text.push_back(c);
+              (!keyboard.numeric || (c>='0' && c<='9'))) {
+        text.push_back(c);
+        changed=true;
+    }
+    if(changed && cpu.linkedImage()) {
+        const auto caller=cpu.load<u64>(0x319bef88),cb=cpu.load<u64>(0x319bef78);
+        if(caller && cb==0x30bef08c) {
+            const auto str=copyString(text);
+            cpu.call(cb,{caller,str});
+            deallocate(str);
+        }
+    }
 }
 
 // A tutorial card can be visible while its entry animation is still
@@ -778,7 +791,7 @@ void Android::frame(bool desktop) {
     bool skip=false;
     if(desktop && cpu.linkedImage()) {
         const auto state=ui();
-        if((state.world() || state.cinematicScene()) && !editing()) game=cpu.load<u64>(0x319bef10);
+        if(state.motionScene() && !editing()) game=cpu.load<u64>(0x319bef10);
         bool active=false;
         u32 tick=0,age=0,pendingMs=0;
         if(game && !cpu.load<u32>(game+0xcd4) && !cpu.load<u32>(game+0xcd8)) {

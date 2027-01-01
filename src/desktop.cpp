@@ -270,8 +270,8 @@ struct Desktop {
     std::atomic<bool> editing{};
     void logTarget(const DisplaySettings& d) {
         const char* mode=d.aa==AntiAliasing::SMAA?"SMAA-1x":d.aa==AntiAliasing::FXAA?"FXAA":"off";
-        log<<format("TARGET width={} height={} fps={} vsync={} fullscreen={} aa={} anisotropy={} xess={} xess_fg={}\n",
-                    d.width(),d.height,d.fps,int(d.vsync),int(d.fullscreen),mode,d.anisotropy,d.xess,int(d.xessFg))<<std::flush;
+        log<<format("TARGET width={} height={} fps={} vsync={} fullscreen={} aa={} anisotropy={} xess={} xess_fg={} shading={} shadows={}\n",
+                    d.width(),d.height,d.fps,int(d.vsync),int(d.fullscreen),mode,d.anisotropy,d.xess,int(d.xessFg),int(d.enhancedShading),int(d.enhancedShadows))<<std::flush;
     }
 
     void run(std::ofstream& trace) {
@@ -672,10 +672,13 @@ struct Desktop {
                 if(w==VK_F10) {if(!(l&(1<<30))) actualSize();return 0;}
                 if(w==VK_F11 && !(l&(1<<30))) {fullscreen();shortcutFullscreen=int(borderless);return 0;}
                 break;
-            case WM_CHAR:
-                if(ready && (editing || !inWorld) && ((w>=32 && w<127) || w==8 || w==13 || w==27))
-                    mouse.type(char(w));
+            case WM_CHAR: {
+                auto ch=w;
+                if(ch>=0xff10 && ch<=0xff19) ch='0'+(ch-0xff10);
+                if(ready && (editing || !inWorld) && ((ch>=32 && ch<127) || ch==8 || ch==13 || ch==27))
+                    mouse.type(char(ch));
                 return 0;
+            }
             case WM_ERASEBKGND:return 1;
             case WM_PAINT:paint();return 0;
             case firstPresent:

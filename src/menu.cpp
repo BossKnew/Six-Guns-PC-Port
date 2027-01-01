@@ -161,6 +161,7 @@ void Android::finishDesktopMenu() {
 }
 
 u64 Android::drawDesktopMenu(u64 original,u64 menu,u32 x,u32 y) {
+    if(running!=mainId) return cpu.forward(original);
     auto layout=desktopPage(cpu,menu);
     if(!layout) return cpu.forward(original);
     renderedMenu=menu;
@@ -231,7 +232,7 @@ u64 Android::drawDesktopMenu(u64 original,u64 menu,u32 x,u32 y) {
             const bool on=item==Item::Vsync?d.vsync:d.fullscreen;
             page.toggle(units(cx-1144),units(cy-286),on!=(down==item));
         } else {
-            const bool compact=item==Item::Limit && d.fps==25;
+            const bool compact=(item==Item::Limit && d.fps==25);
             const int width=compact?560:video.valueWidth;
             page.rowText(label(video.value(item)),units(cx-width/2),units(cy),units(width),
                          false,disabled,compact);

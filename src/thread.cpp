@@ -116,7 +116,11 @@ u64 Android::threadCall(const string& name) {
         if(b==1 || b==2) return 1;
         return b || cpu.load<u32>(cpu.arg(2))?22:0;
     }
-    if(name=="pthread_exit") {cpu.exitWorker();return a;}
+    if(name=="pthread_exit") {
+        require(running!=mainId && !cpu.ownsCall(running),"invalid worker exit");
+        cpu.exitWorker();
+        return a;
+    }
     if(name=="pthread_join" || name=="pthread_detach") {
         auto it=tasks.find(a);
         if(it==tasks.end()) return 3;
@@ -187,10 +191,17 @@ u64 Android::threadCall(const string& name) {
         return 0;
     }
     if(name=="pthread_once") {
-        auto state=cpu.load<u32>(a);
+        const auto state=cpu.load<u32>(a);
         if(state==2) return 0;
-        if(state!=0) throw Unsupported("pthread_once would block");
+        if(state==1) {
+            if(onceOwners.contains(a) && onceOwners.at(a)==running)
+                throw Unsupported("recursive pthread_once deadlock");
+            return park(Wait::Sleep,0,GetTickCount64()+1,true);
+        }
+        if(state!=0) throw Unsupported("corrupt pthread_once state");
         cpu.store<u32>(a,1);
+        onceOwners[a]=running;
+        struct ClearOnce {std::unordered_map<u64,u64>& map;u64 key;~ClearOnce(){map.erase(key);}} clear{onceOwners,a};
         cpu.call(b);
         cpu.store<u32>(a,2);
         return 0;

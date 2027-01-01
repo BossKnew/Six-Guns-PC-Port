@@ -79,8 +79,9 @@ class RenderJobs {
         d.VS={shader.vs->GetBufferPointer(),shader.vs->GetBufferSize()};
         d.PS={shader.ps->GetBufferPointer(),shader.ps->GetBufferSize()};
         d.PrimitiveTopologyType=D3D12_PRIMITIVE_TOPOLOGY_TYPE(k[0]);
+        const bool hdr=(k[6]&0x80)!=0;
         d.BlendState.RenderTarget[0]={k[1],FALSE,D3D12_BLEND(k[2]),D3D12_BLEND(k[3]),D3D12_BLEND_OP_ADD,
-            D3D12_BLEND(k[4]),D3D12_BLEND(k[5]),D3D12_BLEND_OP_ADD,D3D12_LOGIC_OP_NOOP,k[6]};
+            D3D12_BLEND(k[4]),D3D12_BLEND(k[5]),D3D12_BLEND_OP_ADD,D3D12_LOGIC_OP_NOOP,u8(k[6]&0x0f)};
         d.SampleMask=UINT_MAX;
         d.RasterizerState.FillMode=D3D12_FILL_MODE_SOLID;
         d.RasterizerState.CullMode=D3D12_CULL_MODE(k[7]);
@@ -91,7 +92,7 @@ class RenderJobs {
         d.DepthStencilState.FrontFace=d.DepthStencilState.BackFace={
             D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_KEEP,D3D12_COMPARISON_FUNC_ALWAYS};
         d.NumRenderTargets=1;
-        d.RTVFormats[0]=DXGI_FORMAT_R8G8B8A8_UNORM;
+        d.RTVFormats[0]=hdr?DXGI_FORMAT_R16G16B16A16_FLOAT:DXGI_FORMAT_R8G8B8A8_UNORM;
         d.SampleDesc.Count=1;
         std::array<D3D12_INPUT_ELEMENT_DESC,16> elements{};
         for(u32 i=0;i<shader.count;++i)
@@ -195,8 +196,8 @@ public:
             params[i].ShaderVisibility=i?D3D12_SHADER_VISIBILITY_PIXEL:D3D12_SHADER_VISIBILITY_VERTEX;
         }
         params[2].ParameterType=D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-        params[2].Constants={2,0,1};
-        params[2].ShaderVisibility=D3D12_SHADER_VISIBILITY_VERTEX;
+        params[2].Constants={2,0,4};
+        params[2].ShaderVisibility=D3D12_SHADER_VISIBILITY_ALL;
         D3D12_DESCRIPTOR_RANGE ranges[2]={{D3D12_DESCRIPTOR_RANGE_TYPE_SRV,count,0,0,0},
                                            {D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER,count,0,0,0}};
         for(UINT i=0;i<2;++i) {

@@ -6,6 +6,8 @@ namespace motion {
 struct Region {
     size_t first=0,end=SIZE_MAX;
     float x=1,y=1,jx=0,jy=0;
+    bool hdr=false;
+    std::array<float,4> target{1.f,0.f,0.f,1.f};
     D3D12_VIEWPORT viewport(const Draw& d) const {
         auto v=d.viewport;
         v.Width*=x;v.Height*=y;v.TopLeftX*=x;v.TopLeftY*=y;
@@ -30,7 +32,16 @@ u64 encode(const Scene& scene,const Scene& old,float alpha,ID3D12GraphicsCommand
         while(clearIndex<scene.clears.size() && scene.clears[clearIndex].before==i) {
             const auto& c=scene.clears[clearIndex++];
             const auto box=region.rect(c.box);
-            if(c.rgb) commands->ClearRenderTargetView(target,c.color.data(),1,&box);
+            if(c.rgb) {
+                auto clearCol=c.color;
+                if(region.hdr) {
+                    for(int ch=0;ch<3;++ch) {
+                        const float v=std::max(clearCol[ch],0.f);
+                        clearCol[ch]=v<=0.04045f?v/12.92f:std::pow((v+0.055f)/1.055f,2.4f);
+                    }
+                }
+                commands->ClearRenderTargetView(target,clearCol.data(),1,&box);
+            }
             if(c.z) commands->ClearDepthStencilView(depthTarget,D3D12_CLEAR_FLAG_DEPTH,c.depth,0,1,&box);
         }
         if(i==scene.draws.size()) break;
@@ -53,9 +64,9 @@ u64 encode(const Scene& scene,const Scene& old,float alpha,ID3D12GraphicsCommand
                 ++skinned;
             }
         }
-        commands->SetPipelineState(d.pipeline);
+        commands->SetPipelineState((region.hdr && d.hdrPipeline)?d.hdrPipeline:d.pipeline);
         commands->SetGraphicsRootSignature(d.root);
-        commands->SetGraphicsRoot32BitConstant(2,std::bit_cast<u32>(1.f),0);
+        commands->SetGraphicsRoot32BitConstants(2,4,region.target.data(),0);
         commands->SetGraphicsRootConstantBufferView(0,vs);
         commands->SetGraphicsRootConstantBufferView(1,d.ps);
         if(d.heap) {
@@ -90,7 +101,8 @@ struct Pass {
     u64 capacity{};
 
     u64 record(ID3D12Device* device,const Scene& scene,const Scene& old,float alpha,
-               D3D12_CPU_DESCRIPTOR_HANDLE color,D3D12_CPU_DESCRIPTOR_HANDLE depth) {
+               D3D12_CPU_DESCRIPTOR_HANDLE color,D3D12_CPU_DESCRIPTOR_HANDLE depth,
+               bool hdr,std::array<float,4> target) {
         constexpr auto type=D3D12_COMMAND_LIST_TYPE_DIRECT;
         if(!allocator) {
             checked(device->CreateCommandAllocator(type,IID_PPV_ARGS(&allocator)),"replay allocator");
@@ -124,7 +136,7 @@ struct Pass {
         };
         // When spatial AA is enabled the foreground list finishes the HUD
         // after filtering. All interpolated poses remain in the prefix.
-        const auto count=encode(scene,old,alpha,list.Get(),color,depth,[]{},stage,{0,scene.nativeEnd});
+        const auto count=encode(scene,old,alpha,list.Get(),color,depth,[]{},stage,{0,scene.nativeEnd,1,1,0,0,hdr,target});
         if(bytes) upload->Unmap(0,nullptr);
         require(offset==bytes,"unmatched replay allocation");
         checked(list->Close(),"close replay");
@@ -139,6 +151,8 @@ class FrameJobs {
     ID3D12Device* device{};
     D3D12_CPU_DESCRIPTOR_HANDLE color{},depth{};
     float alpha{};
+    bool hdr{};
+    std::array<float,4> target{1.f,0.f,0.f,1.f};
     bool failed{};
     Perf::Clock::time_point started,finished;
     u64 jobs{},draws{},workerNs{},overlapNs{},waitNs{},discarded{},errors{};
@@ -146,7 +160,7 @@ class FrameJobs {
         auto& self=*static_cast<FrameJobs*>(context);
         self.started=Perf::Clock::now();
         try {
-            self.skinned=self.spare.record(self.device,*self.latest,*self.past,self.alpha,self.color,self.depth);
+            self.skinned=self.spare.record(self.device,*self.latest,*self.past,self.alpha,self.color,self.depth,self.hdr,self.target);
         } catch(...) {self.failed=true;}
         self.finished=Perf::Clock::now();
     }
@@ -171,11 +185,12 @@ public:
         discard();
         if(work) CloseThreadpoolWork(work);
     }
-    void post(const Stream& stream,ID3D12Device* gpu,D3D12_CPU_DESCRIPTOR_HANDLE rtv,D3D12_CPU_DESCRIPTOR_HANDLE dsv) {
+    void post(const Stream& stream,ID3D12Device* gpu,D3D12_CPU_DESCRIPTOR_HANDLE rtv,D3D12_CPU_DESCRIPTOR_HANDLE dsv,
+              bool useHdr=false,std::array<float,4> targetArgs={1.f,0.f,0.f,1.f}) {
         if(!work || failed || Perf::active || stream.latest->blendBytes>(8ull<<20)) return;
         require(!pending,"overlapping replay requests");
         latest=stream.latest;past=stream.past;alpha=stream.alpha;
-        device=gpu;color=rtv;depth=dsv;
+        device=gpu;color=rtv;depth=dsv;hdr=useHdr;target=targetArgs;
         pending=true;
         SubmitThreadpoolWork(work);
     }

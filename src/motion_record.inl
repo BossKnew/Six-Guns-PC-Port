@@ -5,7 +5,7 @@ auto& scene=*s.motion.capture;
 if(!scene.invalid) {
     batch.sampled=true;
     auto& d=scene.draws.emplace_back();
-    d.root=root;d.pipeline=pipeline.Get();
+    d.root=root;d.pipeline=pipeline.Get();d.hdrPipeline=hdrPipeline.Get();
     d.vs=vsAddress;d.ps=psAddress;
     if(p.textureCount) {
         d.heap=textureHeap.Get();
@@ -33,6 +33,8 @@ if(!scene.invalid) {
             // Orthographic HUD, text and menu quads stay pixel-exact.
             if(std::abs(m[3])+std::abs(m[7])+std::abs(m[11])>1e-7f) {
                 d.matrix=u.vo;
+                d.lightPos=p.lightPosOffset;
+                d.cameraPos=p.cameraPosOffset;
                 if(input.type==0x1406 && (input.size==3 || input.size==4)) d.positionSize=u8(input.size);
                 d.constants=p.vertex;
                 d.position=int(std::distance(vertex.attributes.begin(),position));

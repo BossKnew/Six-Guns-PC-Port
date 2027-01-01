@@ -6,7 +6,7 @@
 namespace sg {
 DisplaySettings DisplaySettings::readFile(const std::filesystem::path& file) {
     DisplaySettings result;
-    bool hasMode=false;
+    bool hasMode=false,hasShadows=false;
     std::ifstream in(file);
     for(string line;std::getline(in,line);) {
         auto sep=line.find('=');
@@ -25,9 +25,12 @@ DisplaySettings DisplaySettings::readFile(const std::filesystem::path& file) {
             result.aa=aaModes[value];
             hasMode=true;
         }
+        if(key=="ao" && !hasShadows && value>=0 && value<=2) result.enhancedShadows=value!=0;
         if(value!=0 && value!=1) continue;
         if(key=="vsync") result.vsync=value!=0;
         if(key=="fullscreen") result.fullscreen=value!=0;
+        if(key=="enhanced_shading") result.enhancedShading=value!=0;
+        if(key=="enhanced_shadows") {result.enhancedShadows=value!=0;hasShadows=true;}
         if(key=="fxaa" && !hasMode) result.aa=value?AntiAliasing::FXAA:AntiAliasing::Off;
     }
     if(result.fps==25) result.xessFg=false;
@@ -38,8 +41,8 @@ bool DisplaySettings::writeFile(const std::filesystem::path& file) const {
     auto tmp=file;
     tmp+=L".tmp";
     std::ofstream out(tmp);
-    out<<format("height={}\nfps={}\nvsync={}\nfullscreen={}\naa={}\nanisotropy={}\nxess={}\nxess_fg={}\n",
-        height,fps,int(vsync),int(fullscreen),int(aa),anisotropy,xess,int(xessFg));
+    out<<format("height={}\nfps={}\nvsync={}\nfullscreen={}\naa={}\nanisotropy={}\nxess={}\nxess_fg={}\nenhanced_shading={}\nenhanced_shadows={}\n",
+        height,fps,int(vsync),int(fullscreen),int(aa),anisotropy,xess,int(xessFg),int(enhancedShading),int(enhancedShadows));
     out.close();
     return out.good() && MoveFileExW(tmp.c_str(),file.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
 }
@@ -57,6 +60,8 @@ string GraphicsMenu::value(Item item) const {
         if(draft.aa==AntiAliasing::FXAA) return "FXAA";
         break;
     case Item::Filter:if(draft.anisotropy>1) return format("{}x",draft.anisotropy);break;
+    case Item::Shading:return draft.enhancedShading?"PBR + HDR":"Off";
+    case Item::Shadows:return draft.enhancedShadows?"On":"Off";
     default:return {}; // The original switches have their own I/O symbols.
     }
     return "Off";
@@ -73,7 +78,7 @@ GraphicsMenu::Hit GraphicsMenu::hit(int x,int y) const {
         if(disabled(row.item)) continue;
         if(toggle(row.item)) {
             if(inside(controlX,row.y,366,112)) return {row.item};
-        } else if(inside(controlX,row.y,2*arrowOffset+120,122)) {
+        } else if(inside(controlX,row.y,2*arrowOffset+120,116)) {
             return {row.item,x<leftX+88?-1:1};
         }
     }
@@ -105,6 +110,8 @@ GraphicsMenu::Cue GraphicsMenu::activate(Hit h) {
             draft.xessFg=false;
             draft.aa=initial.aa;
             draft.anisotropy=initial.anisotropy;
+            draft.enhancedShading=initial.enhancedShading;
+            draft.enhancedShadows=initial.enhancedShadows;
         }
         break;
     }
@@ -123,6 +130,8 @@ GraphicsMenu::Cue GraphicsMenu::activate(Hit h) {
     case Item::Vsync:draft.vsync=!draft.vsync;break;
     case Item::Fullscreen:draft.fullscreen=!draft.fullscreen;break;
     case Item::AA:step(draft.aa,DisplaySettings::aaModes);break;
+    case Item::Shading:draft.enhancedShading=!draft.enhancedShading;break;
+    case Item::Shadows:draft.enhancedShadows=!draft.enhancedShadows;break;
     case Item::None:break;
     }
     return Cue::None;

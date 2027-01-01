@@ -69,7 +69,8 @@ bool Android::schedule(bool finished) {
     auto* perf=Perf::active;
     if(perf) ++perf->slices;
     Perf::Timer timing(perf?&perf->scheduleNs:nullptr);
-    if(finished && running==mainId) return false;
+    if(finished && (running==mainId || running==cpu.activeOwner())) return false;
+    if(finished) require(!cpu.ownsCall(running),"exiting thread owns active call");
     auto& current=tasks.at(running);
     if(finished) {
         current.result=cpu.arg(0);
@@ -120,6 +121,7 @@ bool Android::schedule(bool finished) {
         bool found=false;
         for(size_t i=0;i<tasks.size();++i) {
             if(++next==tasks.end()) next=tasks.begin();
+            if(cpu.isPinnedBelow(next->first)) continue;
             auto& task=next->second;
             // Sleep resumes past the timer service. Mutex and condition
             // retries must first re-enter the serialized service path.
@@ -127,7 +129,9 @@ bool Android::schedule(bool finished) {
             if(task.deadline) earliest=std::min(earliest,task.deadline);
         }
         if(found) break;
-        if(std::ranges::any_of(tasks,[](const auto& t){return t.second.waiting==Wait::Decode;})) {
+        if(std::ranges::any_of(tasks,[&](const auto& t){
+            return !cpu.isPinnedBelow(t.first) && t.second.waiting==Wait::Decode;
+        })) {
             waitDecoder();
             continue;
         }
@@ -136,7 +140,10 @@ bool Android::schedule(bool finished) {
         Perf::Timer paused(perf?&perf->sleepNs:nullptr);
         Sleep(DWORD(earliest-now));
     }
-    if(next->first==running) return false;
+    if(next->first==running) {
+        if(tasks.size()==1) cpu.scheduling=false;
+        return false;
+    }
     if(perf) ++perf->switches;
     auto& to=next->second;
     auto swapJni=[&](Task& t) {

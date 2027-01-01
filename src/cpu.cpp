@@ -97,16 +97,16 @@ void Cpu::release(u64 base,u64 length) {
     }
 }
 void Cpu::yield(bool retry) {
-    if(depth!=1 || !onSlice) throw Unsupported("cannot park a nested guest call");
+    if(!depth || !onSlice) throw Unsupported("cannot park without active guest call");
     reschedule=true;
     retryImport=retry;
 }
 void Cpu::exitWorker() {
-    require(depth==1 && scheduling,"invalid worker exit");
+    require(depth>=1 && scheduling && onSlice,"invalid worker exit");
     finishing=true;
 }
 void Cpu::switchTo(Registers& from,Registers& to,u64 pc,u64 arg0,u64 sp,u64 tlsBase) {
-    require(depth==1 && active && &from!=&to,"invalid guest context switch");
+    require(depth>=1 && active && &from!=&to,"invalid guest context switch");
     state.width=0;
     from.snapshot=state;
     active->swap(from.jumps);

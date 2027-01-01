@@ -6,7 +6,7 @@
 
 **Parcourez le Far West sous Windows au clavier et à la souris.**
 
-[![PC version](https://img.shields.io/badge/release-v1.2.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.2.0)
+[![PC version](https://img.shields.io/badge/release-v1.3.0-0ccf33?style=for-the-badge&labelColor=313f53)](https://github.com/BossKnew/Six-Guns-PC-Port/releases/tag/v1.3.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-ee8d4e?style=for-the-badge&labelColor=313f53)](#requirements)
 [![MIT](https://img.shields.io/badge/license-MIT-fdcd71?style=for-the-badge&labelColor=313f53)](../../LICENSE)
 
@@ -24,6 +24,7 @@
 - Jouez hors ligne avec la visée à la souris, des raccourcis clavier et une sauvegarde locale.
 - La **boutique hors ligne** propose toutes les fonctionnalités habituelles de la boutique en ligne. Obtenez gratuitement les 22 packs de ressources, activez ou renouvelez votre statut VIP et passez au rang supérieur.
 - Le rendu atteint **4K et 60 images/s**. Les cartes compatibles permettent d’activer la super-résolution Intel XeSS et la génération d’images 2×.
+- Graphismes améliorés avec rendu **PBR**, mappage tonal **HDR linéaire**, occlusion ambiante **GTAO** et ombres de contact.
 - Le ZIP portable inclut les bibliothèques graphiques. Aucun outil de développement à installer pour jouer.
 
 <a name="requirements"></a>
@@ -35,7 +36,7 @@
 
 ## 📦 Installation
 
-**v1.2.0** · [ZIP Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.2.0/Six-Guns-PC-1.2.0-Windows-x64.zip) · [Compiler les sources](#build)
+**v1.3.0** · [ZIP Windows x64](https://github.com/BossKnew/Six-Guns-PC-Port/releases/download/v1.3.0/Six-Guns-PC-1.3.0-Windows-x64.zip) · [Compiler les sources](#build)
 
 1. Extrayez tout le contenu du ZIP dans un dossier accessible en écriture. Laissez les DLL à côté de `SixGuns-PC.exe`.
 2. Placez n’importe quel fichier `.apk` compatible de Six-Guns 2.9.9a (contenant la bibliothèque ARM64 `libAndroid.so` attendue) dans `GameFiles`. La signature de l’APK et le SHA-256 de l’APK entier ne sont plus vérifiés.
@@ -99,7 +100,7 @@ Avant une mise à jour, fermez le jeu et copiez `offline.sav` (progression) et `
 
 Cliquez sur la roue dentée du menu principal, puis choisissez **Display** ou **Graphics**. **Restore Defaults** réinitialise uniquement la page en cours. Cliquez sur **Apply** ou appuyez sur Entrée pour enregistrer. Échap annule les modifications en attente.
 
-Par défaut, le jeu est **en fenêtre, en 1440p à 60 images/s avec synchronisation verticale**. La simulation tourne à 25 Hz. À 60 images/s, le jeu interpole les mouvements dans les scènes compatibles et permet la génération d’images. Désactivez la super-résolution pour choisir FXAA ou SMAA. Le filtrage anisotrope va jusqu’à 16×.
+Par défaut, le jeu est **en fenêtre, en 1440p à 60 images/s avec synchronisation verticale**. La simulation tourne à 25 Hz. À 60 images/s, le jeu interpole les mouvements dans les scènes compatibles et permet la génération d’images. Sans super-résolution, **SMAA** et le filtrage anisotrope **16×** sont activés par défaut (FXAA et des niveaux inférieurs restent disponibles). **Enhanced Shading** (`PBR + HDR`, activé par défaut) active l’éclairage PBR, les normal maps restaurées et le tone mapping HDR FP16 ; **Enhanced Shadows** (`On` / `Off`, activé par défaut) active GTAO et les ombres de contact en espace écran.
 
 <a name="build"></a>
 
